@@ -1,0 +1,12 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Delete Budget — Expense Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete budget "{{ budget }}"?</h2>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'budget_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

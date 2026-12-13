@@ -1,0 +1,13 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Delete Transaction — Expense Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ transaction.title }}"?</h2>
+  <p>This {{ transaction.get_type_display|lower }} of ৳{{ transaction.amount }} on {{ transaction.date }} will be permanently deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ transaction.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

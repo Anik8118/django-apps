@@ -1,0 +1,70 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Monthly Summary — {{ month_label }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ month_label }}</h2>
+  <form method="get" class="search-bar">
+    <select name="month">
+      {% for y, m, label in available_months %}
+      <option value="{{ m }}" {% if y == year and m == month %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <input type="hidden" name="year" value="{{ year }}">
+    <button class="btn" type="submit">Go</button>
+  </form>
+  <p>
+    <a href="{% url 'monthly_summary' %}?year={{ prev_month.0 }}&amp;month={{ prev_month.1 }}">← Previous month</a>
+    &nbsp;·&nbsp;
+    <a href="{% url 'monthly_summary' %}?year={{ next_month.0 }}&amp;month={{ next_month.1 }}">Next month →</a>
+  </p>
+  <div class="stats">
+    <div class="stat good"><strong>৳{{ total_income }}</strong>Income</div>
+    <div class="stat warn"><strong>৳{{ total_expense }}</strong>Expense</div>
+    <div class="stat"><strong>৳{{ balance }}</strong>Balance</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Expense by Category</h2>
+  {% if expense_by_category %}
+  <table>
+    <tr><th>Category</th><th>Total</th></tr>
+    {% for row in expense_by_category %}
+    <tr>
+      <td>{% if row.category__colour %}<span class="colour-dot" style="background: {{ row.category__colour }};"></span>{% endif %}{{ row.category__name|default:"Uncategorised" }}</td>
+      <td class="amount-out">৳{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No expenses in {{ month_label }}.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Income by Category</h2>
+  {% if income_by_category %}
+  <table>
+    <tr><th>Category</th><th>Total</th></tr>
+    {% for row in income_by_category %}
+    <tr>
+      <td>{% if row.category__colour %}<span class="colour-dot" style="background: {{ row.category__colour }};"></span>{% endif %}{{ row.category__name|default:"Uncategorised" }}</td>
+      <td class="amount-in">৳{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No income in {{ month_label }}.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>All Transactions — {{ month_label }}</h2>
+  {% if transactions %}
+  <table>
+    <tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th></tr>
+    {% for tx in transactions %}
+    <tr>
+      <td><a href="{{ tx.get_absolute_url }}">{{ tx.title }}</a></td>
+      <td>{{ tx.category|default:"—" }}</td>
+      <td>{{ tx.date }}</td>
+      <td class="{% if tx.type == 'income' %}amount-in{% else %}amount-out{% endif %}">{% if tx.type == 'income' %}+{% else %}−{% endif %}৳{{ tx.amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No transactions in {{ month_label }}.</p>{% endif %}
+</div>
+{% endblock %}

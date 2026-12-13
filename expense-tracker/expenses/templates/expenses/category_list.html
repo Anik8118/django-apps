@@ -1,0 +1,23 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Categories — Expense Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Categories</h2>
+  <a class="btn" href="{% url 'category_create' %}">+ Add Category</a>
+</div>
+<div class="card">
+  {% if categories %}
+  <table>
+    <tr><th>Name</th><th>Type</th><th>Transactions</th><th></th></tr>
+    {% for cat in categories %}
+    <tr>
+      <td>{% if cat.colour %}<span class="colour-dot" style="background: {{ cat.colour }};"></span>{% endif %}{{ cat.name }}</td>
+      <td><span class="badge {{ cat.type }}">{{ cat.get_type_display }}</span></td>
+      <td>{{ cat.transactions.count }}</td>
+      <td><a href="{% url 'category_update' cat.pk %}">Edit</a> · <a href="{% url 'category_delete' cat.pk %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet.</p>{% endif %}
+</div>
+{% endblock %}

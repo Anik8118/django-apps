@@ -1,0 +1,42 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Transactions — Expense Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Transactions</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search title or notes…" value="{{ query }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.pk }}" {% if selected_category == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <select name="type">
+      <option value="">Income + Expense</option>
+      <option value="income" {% if type_filter == 'income' %}selected{% endif %}>Income</option>
+      <option value="expense" {% if type_filter == 'expense' %}selected{% endif %}>Expense</option>
+    </select>
+    <input type="month" name="month" value="{{ month }}">
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <p class="meta">Income: <span class="amount-in">৳{{ total_income }}</span> &nbsp; Expense: <span class="amount-out">৳{{ total_expense }}</span> &nbsp; Balance: <strong>৳{{ balance }}</strong></p>
+  <a class="btn" href="{% url 'transaction_create' %}">+ Add Transaction</a>
+</div>
+<div class="card">
+  {% if transactions %}
+  <table>
+    <tr><th>Title</th><th>Type</th><th>Category</th><th>Payment</th><th>Date</th><th>Amount</th></tr>
+    {% for tx in transactions %}
+    <tr>
+      <td><a href="{{ tx.get_absolute_url }}">{{ tx.title }}</a></td>
+      <td><span class="badge {{ tx.type }}">{{ tx.get_type_display }}</span></td>
+      <td>{{ tx.category|default:"—" }}</td>
+      <td>{{ tx.get_payment_method_display }}</td>
+      <td>{{ tx.date }}</td>
+      <td class="{% if tx.type == 'income' %}amount-in{% else %}amount-out{% endif %}">{% if tx.type == 'income' %}+{% else %}−{% endif %}৳{{ tx.amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No transactions match. <a href="{% url 'transaction_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

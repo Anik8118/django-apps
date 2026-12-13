@@ -1,0 +1,17 @@
+{% extends 'expenses/base.html' %}
+{% block title %}{{ transaction.title }} — Expense Tracker{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ transaction.title }}</h2>
+  <p class="meta">
+    <span class="badge {{ transaction.type }}">{{ transaction.get_type_display }}</span>
+    {{ transaction.date }} · {{ transaction.get_payment_method_display }}
+  </p>
+  <p><strong>Amount:</strong> <span class="{% if transaction.type == 'income' %}amount-in{% else %}amount-out{% endif %}">৳{{ transaction.amount }}</span></p>
+  <p><strong>Category:</strong> {{ transaction.category|default:"Uncategorised" }}</p>
+  {% if transaction.notes %}<p><strong>Notes:</strong><br>{{ transaction.notes|linebreaksbr }}</p>{% endif %}
+  <a class="btn" href="{% url 'transaction_update' transaction.pk %}">Edit</a>
+  <a class="btn danger" href="{% url 'transaction_delete' transaction.pk %}">Delete</a>
+  <a class="btn secondary" href="{% url 'transaction_list' %}">Back to list</a>
+</div>
+{% endblock %}
