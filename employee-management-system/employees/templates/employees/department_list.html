@@ -1,0 +1,23 @@
+{% extends 'employees/base.html' %}
+{% block title %}Departments — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Departments</h2>
+  {% if departments %}
+  <table>
+    <tr><th>Name</th><th>Location</th><th>Employees</th><th></th></tr>
+    {% for dept in departments %}
+    <tr>
+      <td>{{ dept.name }}</td>
+      <td>{{ dept.location|default:"—" }}</td>
+      <td>{{ dept.dept_employee_count }}</td>
+      <td>
+        <a href="{% url 'department_update' dept.pk %}">Edit</a> |
+        <a href="{% url 'department_delete' dept.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No departments yet. <a href="{% url 'department_create' %}">Add your first department</a>.</p>{% endif %}
+</div>
+{% endblock %}

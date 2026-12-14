@@ -1,0 +1,13 @@
+{% extends 'employees/base.html' %}
+{% block title %}Delete {{ employee.name }} — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Employee</h2>
+  <p>Are you sure you want to delete <strong>{{ employee.name }} ({{ employee.employee_id }})</strong>? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ employee.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

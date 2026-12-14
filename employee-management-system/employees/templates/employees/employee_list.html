@@ -1,0 +1,39 @@
+{% extends 'employees/base.html' %}
+{% block title %}Employees — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Employees</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search by name, employee ID or email…" value="{{ query }}">
+    <select name="department">
+      <option value="">All departments</option>
+      {% for dept in departments %}
+      <option value="{{ dept.pk }}" {% if selected_department == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+    {% if query or selected_department or status_filter %}<a class="btn secondary" href="{% url 'employee_list' %}">Clear</a>{% endif %}
+  </form>
+  {% if employees %}
+  <table>
+    <tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Joining Date</th><th>Status</th></tr>
+    {% for emp in employees %}
+    <tr>
+      <td>{{ emp.employee_id }}</td>
+      <td><a href="{{ emp.get_absolute_url }}">{{ emp.name }}</a></td>
+      <td>{{ emp.department.name }}</td>
+      <td>{{ emp.designation }}</td>
+      <td>{{ emp.joining_date }}</td>
+      <td><span class="badge {{ emp.status }}">{{ emp.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No employees found. <a href="{% url 'employee_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

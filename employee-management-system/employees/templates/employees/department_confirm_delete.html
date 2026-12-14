@@ -1,0 +1,16 @@
+{% extends 'employees/base.html' %}
+{% block title %}Delete {{ department.name }} — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Department</h2>
+  <p>Are you sure you want to delete the <strong>{{ department.name }}</strong> department? This cannot be undone.</p>
+  {% if department.employee_count %}
+  <p><span class="badge warn">This department still has {{ department.employee_count }} employee(s) — it cannot be deleted until they are moved or removed.</span></p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'department_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

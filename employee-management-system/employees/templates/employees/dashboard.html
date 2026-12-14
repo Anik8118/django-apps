@@ -1,0 +1,45 @@
+{% extends 'employees/base.html' %}
+{% block title %}Dashboard — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_employees }}</strong>Total Employees</div>
+    <div class="stat good"><strong>{{ active_employees }}</strong>Active</div>
+    <div class="stat"><strong>{{ on_leave_employees }}</strong>On Leave</div>
+    <div class="stat warn"><strong>{{ resigned_employees }}</strong>Resigned</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Employees by Department</h2>
+  {% if department_counts %}
+  <table>
+    <tr><th>Department</th><th>Employees</th></tr>
+    {% for dept in department_counts %}
+    <tr>
+      <td>{{ dept.name }}</td>
+      <td>{{ dept.dept_employee_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No departments yet. <a href="{% url 'department_create' %}">Add your first department</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Joiners</h2>
+  {% if recent_joiners %}
+  <table>
+    <tr><th>Name</th><th>Employee ID</th><th>Department</th><th>Designation</th><th>Joining Date</th><th>Status</th></tr>
+    {% for emp in recent_joiners %}
+    <tr>
+      <td><a href="{{ emp.get_absolute_url }}">{{ emp.name }}</a></td>
+      <td>{{ emp.employee_id }}</td>
+      <td>{{ emp.department.name }}</td>
+      <td>{{ emp.designation }}</td>
+      <td>{{ emp.joining_date }}</td>
+      <td><span class="badge {{ emp.status }}">{{ emp.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No employees yet. <a href="{% url 'employee_create' %}">Add your first employee</a>.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'employees/base.html' %}
+{% block title %}{{ employee.name }} — Employee Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ employee.name }}</h2>
+  <p class="meta"><span class="badge {{ employee.status }}">{{ employee.get_status_display }}</span> {{ employee.designation }} — {{ employee.department.name }}</p>
+  <table class="detail-table">
+    <tr><th>Employee ID</th><td>{{ employee.employee_id }}</td></tr>
+    <tr><th>Email</th><td>{{ employee.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ employee.phone|default:"—" }}</td></tr>
+    <tr><th>Department</th><td>{{ employee.department.name }}</td></tr>
+    <tr><th>Designation</th><td>{{ employee.designation }}</td></tr>
+    <tr><th>Joining Date</th><td>{{ employee.joining_date }}</td></tr>
+    <tr><th>Salary</th><td>৳{{ employee.salary }}</td></tr>
+    <tr><th>Status</th><td>{{ employee.get_status_display }}</td></tr>
+    <tr><th>Address</th><td>{{ employee.address|default:"—"|linebreaksbr }}</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="{% url 'employee_update' employee.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'employee_delete' employee.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'employee_list' %}">Back to Employees</a>
+  </p>
+</div>
+{% endblock %}
