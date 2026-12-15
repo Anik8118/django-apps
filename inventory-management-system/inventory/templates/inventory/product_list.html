@@ -1,0 +1,41 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Products — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Products</h2>
+  <form class="search-bar" method="get">
+    <input type="text" name="q" placeholder="Search name or SKU..."
+           value="{{ request.GET.q }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+      <option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <label><input type="checkbox" name="low_stock" value="1"
+      {% if request.GET.low_stock == '1' %}checked{% endif %}> Low stock only</label>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'product_add' %}">+ Add Product</a></p>
+  {% if products %}
+  <table>
+    <tr><th>SKU</th><th>Name</th><th>Category</th><th>Price</th><th>In Stock</th><th>Value</th></tr>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.sku }}</td>
+      <td><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
+        {% if product.is_low_stock %}<span class="badge warn">Low stock</span>{% endif %}</td>
+      <td>{{ product.category.name }}</td>
+      <td>৳{{ product.unit_price }}</td>
+      <td>{{ product.quantity_in_stock }}</td>
+      <td>৳{{ product.stock_value }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No products found.</p>
+  {% endif %}
+</div>
+{% endblock %}

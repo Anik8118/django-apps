@@ -1,0 +1,15 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{% if object %}Edit {{ object.name }}{% else %}Add Category{% endif %} — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{% if object %}Edit {{ object.name }}{% else %}Add Category{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'category_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

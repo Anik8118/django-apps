@@ -1,0 +1,44 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ product.name }} — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ product.name }} {% if product.is_low_stock %}<span class="badge warn">Low stock</span>{% endif %}</h2>
+  <p class="meta">SKU: {{ product.sku }} · Added {{ product.created_at|date:"Y-m-d" }}</p>
+  <table class="detail-table">
+    <tr><th>Category</th><td>{{ product.category.name }}</td></tr>
+    <tr><th>Supplier</th><td>{{ product.supplier.name|default:"—" }}</td></tr>
+    <tr><th>Unit Price</th><td>৳{{ product.unit_price }}</td></tr>
+    <tr><th>In Stock</th><td>{{ product.quantity_in_stock }} units</td></tr>
+    <tr><th>Reorder Level</th><td>{{ product.reorder_level }} units</td></tr>
+    <tr><th>Stock Value</th><td>৳{{ product.stock_value }}</td></tr>
+    <tr><th>Description</th><td>{{ product.description|default:"—" }}</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="{% url 'product_stock' product.pk %}">Record Stock Movement</a>
+    <a class="btn" href="{% url 'product_edit' product.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'product_delete' product.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'product_list' %}">Back to Products</a>
+  </p>
+</div>
+
+<div class="card">
+  <h3>Stock Movement History</h3>
+  {% if movements %}
+  <table>
+    <tr><th>Type</th><th>Qty</th><th>Note</th><th>Date</th></tr>
+    {% for m in movements %}
+    <tr>
+      <td>{{ m.get_movement_type_display }}</td>
+      <td>{{ m.quantity }}</td>
+      <td>{{ m.note|default:"—" }}</td>
+      <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No stock movements recorded for this product yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

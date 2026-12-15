@@ -1,0 +1,30 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Suppliers — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Suppliers</h2>
+  <p><a class="btn" href="{% url 'supplier_add' %}">+ Add Supplier</a></p>
+  {% if suppliers %}
+  <table>
+    <tr><th>Name</th><th>Contact Person</th><th>Email</th><th>Phone</th><th>Products</th><th></th></tr>
+    {% for supplier in suppliers %}
+    <tr>
+      <td>{{ supplier.name }}</td>
+      <td>{{ supplier.contact_person|default:"—" }}</td>
+      <td>{{ supplier.email|default:"—" }}</td>
+      <td>{{ supplier.phone|default:"—" }}</td>
+      <td>{{ supplier.product_count }}</td>
+      <td>
+        <a href="{% url 'supplier_edit' supplier.pk %}">Edit</a> |
+        <a href="{% url 'supplier_delete' supplier.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No suppliers yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

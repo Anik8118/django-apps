@@ -1,0 +1,28 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Categories — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Categories</h2>
+  <p><a class="btn" href="{% url 'category_add' %}">+ Add Category</a></p>
+  {% if categories %}
+  <table>
+    <tr><th>Name</th><th>Products</th><th>Description</th><th></th></tr>
+    {% for category in categories %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.product_count }}</td>
+      <td>{{ category.description|default:"—" }}</td>
+      <td>
+        <a href="{% url 'category_edit' category.pk %}">Edit</a> |
+        <a href="{% url 'category_delete' category.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No categories yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Dashboard — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Dashboard</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_products }}</strong>Products</div>
+    <div class="stat"><strong>{{ total_categories }}</strong>Categories</div>
+    <div class="stat"><strong>{{ total_suppliers }}</strong>Suppliers</div>
+    <div class="stat"><strong>{{ total_stock_units }}</strong>Units in Stock</div>
+    <div class="stat"><strong>৳{{ total_stock_value }}</strong>Total Stock Value</div>
+    <div class="stat {% if low_stock_count %}warn{% endif %}">
+      <strong>{{ low_stock_count }}</strong>Low-Stock Products
+    </div>
+  </div>
+</div>
+
+{% if low_stock_products %}
+<div class="card">
+  <h3>⚠️ Low Stock — needs reorder</h3>
+  <table>
+    <tr><th>SKU</th><th>Product</th><th>In Stock</th><th>Reorder Level</th><th></th></tr>
+    {% for product in low_stock_products %}
+    <tr>
+      <td>{{ product.sku }}</td>
+      <td><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></td>
+      <td>{{ product.quantity_in_stock }}</td>
+      <td>{{ product.reorder_level }}</td>
+      <td><a class="btn" href="{% url 'product_stock' product.pk %}">Add Stock</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Recently Added Products</h3>
+  {% if recent_products %}
+  <ul>
+    {% for product in recent_products %}
+    <li><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
+      ({{ product.sku }}) — {{ product.quantity_in_stock }} in stock</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No products yet. <a href="{% url 'product_add' %}">Add the first product</a>.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Recent Stock Movements</h3>
+  {% if recent_movements %}
+  <table>
+    <tr><th>Product</th><th>Type</th><th>Qty</th><th>Note</th><th>Date</th></tr>
+    {% for m in recent_movements %}
+    <tr>
+      <td>{{ m.product.name }}</td>
+      <td>{{ m.get_movement_type_display }}</td>
+      <td>{{ m.quantity }}</td>
+      <td>{{ m.note }}</td>
+      <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No stock movements yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

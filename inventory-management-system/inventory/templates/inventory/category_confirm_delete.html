@@ -1,0 +1,15 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Delete {{ object.name }} — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Delete category "{{ object.name }}"?</h2>
+  <p>Categories with products cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'category_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

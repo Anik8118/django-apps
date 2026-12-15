@@ -1,0 +1,26 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Stock Movements — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Stock Movements</h2>
+  <p><a class="btn" href="{% url 'movement_add' %}">+ Record Movement</a></p>
+  {% if movements %}
+  <table>
+    <tr><th>Product</th><th>Type</th><th>Qty</th><th>Note</th><th>Date</th></tr>
+    {% for m in movements %}
+    <tr>
+      <td><a href="{% url 'product_detail' m.product.pk %}">{{ m.product.name }}</a></td>
+      <td>{{ m.get_movement_type_display }}</td>
+      <td>{{ m.quantity }}</td>
+      <td>{{ m.note|default:"—" }}</td>
+      <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No stock movements yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

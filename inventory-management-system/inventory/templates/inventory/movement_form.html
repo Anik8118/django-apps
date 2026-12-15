@@ -1,0 +1,17 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Record Stock Movement — Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Record Stock Movement{% if product %} — {{ product.name }}{% endif %}</h2>
+  <p>Stock In adds units, Stock Out removes them (never below zero),
+     Adjustment sets the total stock to the given quantity.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'movement_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
