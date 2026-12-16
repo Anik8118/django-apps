@@ -1,0 +1,21 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Categories — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Menu Categories</h2>
+  {% if categories %}
+  <table>
+    <tr><th>Name</th><th>Description</th><th>Items</th><th></th></tr>
+    {% for category in categories %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.description|default:"—" }}</td>
+      <td>{{ category.cat_item_count }}</td>
+      <td><a href="{% url 'category_update' category.pk %}">Edit</a> · <a href="{% url 'category_delete' category.pk %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet. <a href="{% url 'category_create' %}">Add your first category</a>.</p>{% endif %}
+  <p><a class="btn" href="{% url 'category_create' %}">+ Add Category</a></p>
+</div>
+{% endblock %}

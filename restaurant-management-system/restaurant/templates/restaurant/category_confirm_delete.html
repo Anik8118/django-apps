@@ -1,0 +1,13 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Delete {{ category.name }} — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Category</h2>
+  <p>Are you sure you want to delete <strong>{{ category.name }}</strong>? This cannot be undone. A category with menu items cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'category_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

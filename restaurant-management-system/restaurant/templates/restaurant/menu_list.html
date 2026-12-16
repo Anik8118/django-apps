@@ -1,0 +1,37 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Menu — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Menu</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search by name or description…" value="{{ query }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.pk }}" {% if selected_category == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="available">
+      <option value="">Available &amp; unavailable</option>
+      <option value="yes" {% if available_filter == "yes" %}selected{% endif %}>Available only</option>
+      <option value="no" {% if available_filter == "no" %}selected{% endif %}>Unavailable only</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+    {% if query or selected_category or available_filter %}<a class="btn secondary" href="{% url 'menu_list' %}">Clear</a>{% endif %}
+  </form>
+  {% if items %}
+  <table>
+    <tr><th>Name</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.name }}{% if item.description %}<br><span class="meta">{{ item.description }}</span>{% endif %}</td>
+      <td>{{ item.category.name }}</td>
+      <td>৳{{ item.price }}</td>
+      <td>{% if item.available %}<span class="badge available">Available</span>{% else %}<span class="badge unavailable">Unavailable</span>{% endif %}</td>
+      <td><a href="{% url 'menu_item_update' item.pk %}">Edit</a> · <a href="{% url 'menu_item_delete' item.pk %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No menu items found. <a href="{% url 'menu_item_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
