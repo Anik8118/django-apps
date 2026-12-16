@@ -1,0 +1,32 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Tables — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Tables</h2>
+  <form method="get" class="search-bar">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    {% if status_filter %}<a class="btn secondary" href="{% url 'table_list' %}">Clear</a>{% endif %}
+  </form>
+  {% if tables %}
+  <table>
+    <tr><th>Table</th><th>Seats</th><th>Status</th><th>Active Order</th><th></th></tr>
+    {% for table in tables %}
+    <tr>
+      <td>Table {{ table.number }}</td>
+      <td>{{ table.seats }}</td>
+      <td><span class="badge {{ table.status }}">{{ table.get_status_display }}</span></td>
+      <td>{% if table.active_order %}<a href="{{ table.active_order.get_absolute_url }}">Order #{{ table.active_order.pk }}</a>{% else %}—{% endif %}</td>
+      <td><a href="{% url 'table_update' table.pk %}">Edit</a> · <a href="{% url 'table_delete' table.pk %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No tables yet. <a href="{% url 'table_create' %}">Add your first table</a>.</p>{% endif %}
+  <p><a class="btn" href="{% url 'table_create' %}">+ Add Table</a></p>
+</div>
+{% endblock %}

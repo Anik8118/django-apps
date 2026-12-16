@@ -1,0 +1,13 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Remove Item — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Remove Item from Order</h2>
+  <p>Remove <strong>{{ line.quantity }} x {{ line.menu_item.name }}</strong> (৳{{ line.line_total }}) from <strong>Order #{{ order.pk }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, remove</button>
+    <a class="btn secondary" href="{{ order.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

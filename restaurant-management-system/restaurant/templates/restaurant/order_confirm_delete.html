@@ -1,0 +1,13 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Delete Order #{{ order.pk }} — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Order</h2>
+  <p>Are you sure you want to delete <strong>Order #{{ order.pk }}</strong> for {{ order.table }} (৳{{ order.total }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ order.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

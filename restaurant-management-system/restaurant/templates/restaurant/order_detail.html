@@ -1,0 +1,49 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Order #{{ order.pk }} — Restaurant Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Order #{{ order.pk }} — {{ order.table }}</h2>
+  <table class="detail-table">
+    <tr><th>Status</th><td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td></tr>
+    <tr><th>Placed</th><td>{{ order.created_at }}</td></tr>
+    <tr><th>Notes</th><td>{{ order.notes|default:"—" }}</td></tr>
+    <tr><th>Total</th><td><strong>৳{{ order.total }}</strong></td></tr>
+  </table>
+  <p>
+    <a class="btn secondary" href="{% url 'order_update' order.pk %}">Edit Order</a>
+    <a class="btn danger" href="{% url 'order_delete' order.pk %}">Delete Order</a>
+    <a class="btn secondary" href="{% url 'order_list' %}">Back to Orders</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Items</h2>
+  {% if order.order_items.all %}
+  <table>
+    <tr><th>Dish</th><th>Unit Price</th><th>Qty</th><th>Line Total</th><th></th></tr>
+    {% for line in order.order_items.all %}
+    <tr>
+      <td>{{ line.menu_item.name }}</td>
+      <td>৳{{ line.unit_price }}</td>
+      <td>{{ line.quantity }}</td>
+      <td>৳{{ line.line_total }}</td>
+      <td>{% if order.is_active %}<a href="{% url 'order_item_delete' line.pk %}">Remove</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="3"><strong>Total</strong></td><td><strong>৳{{ order.total }}</strong></td><td></td></tr>
+  </table>
+  {% else %}<p>No items on this order yet.</p>{% endif %}
+</div>
+{% if order.is_active %}
+<div class="card">
+  <h2>Add an Item</h2>
+  <p class="meta">Only dishes marked available on the menu can be added.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Add Item</button>
+  </form>
+</div>
+{% else %}
+<div class="card"><p>This order is {{ order.get_status_display|lower }} — items can no longer be changed.</p></div>
+{% endif %}
+{% endblock %}
