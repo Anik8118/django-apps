@@ -1,0 +1,41 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Doctors — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Doctors</h2>
+  <form class="search-bar" method="get">
+    <input type="text" name="q" placeholder="Search name or specialization" value="{{ query }}">
+    <select name="department">
+      <option value="">All departments</option>
+      {% for dept in departments %}
+      <option value="{{ dept.pk }}"{% if selected_department == dept.pk|stringformat:"s" %} selected{% endif %}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="available">
+      <option value="">Any availability</option>
+      <option value="yes"{% if available_filter == "yes" %} selected{% endif %}>Available</option>
+      <option value="no"{% if available_filter == "no" %} selected{% endif %}>Not available</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'doctor_create' %}">+ Add Doctor</a></p>
+  {% if doctors %}
+  <table>
+    <tr><th>Name</th><th>Department</th><th>Specialization</th><th>Phone</th><th>Available</th><th>Actions</th></tr>
+    {% for doctor in doctors %}
+    <tr>
+      <td><a href="{{ doctor.get_absolute_url }}">{{ doctor.full_name }}</a></td>
+      <td>{{ doctor.department }}</td>
+      <td>{{ doctor.specialization }}</td>
+      <td>{{ doctor.phone|default:"—" }}</td>
+      <td>{% if doctor.available %}Yes{% else %}No{% endif %}</td>
+      <td>
+        <a href="{% url 'doctor_update' doctor.pk %}">Edit</a> |
+        <a href="{% url 'doctor_delete' doctor.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No doctors found.</p>{% endif %}
+</div>
+{% endblock %}

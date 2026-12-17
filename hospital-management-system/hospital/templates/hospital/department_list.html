@@ -1,0 +1,25 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Departments — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Departments</h2>
+  <p><a class="btn" href="{% url 'department_create' %}">+ Add Department</a></p>
+  {% if departments %}
+  <table>
+    <tr><th>Name</th><th>Description</th><th>Doctors</th><th>Patients Seen</th><th>Actions</th></tr>
+    {% for dept in departments %}
+    <tr>
+      <td>{{ dept.name }}</td>
+      <td>{{ dept.description|default:"—" }}</td>
+      <td>{{ dept.dept_doctor_count }}</td>
+      <td>{{ dept.dept_patient_count }}</td>
+      <td>
+        <a href="{% url 'department_update' dept.pk %}">Edit</a> |
+        <a href="{% url 'department_delete' dept.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No departments yet.</p>{% endif %}
+</div>
+{% endblock %}

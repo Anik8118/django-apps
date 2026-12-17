@@ -1,0 +1,63 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Dashboard — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today }}</h2>
+  <div class="stats">
+    <div class="stat good"><strong>{{ todays_appointment_count }}</strong>Appointments Today</div>
+    <div class="stat"><strong>{{ total_patients }}</strong>Total Patients</div>
+    <div class="stat"><strong>{{ total_doctors }}</strong>Total Doctors</div>
+    <div class="stat"><strong>{{ total_departments }}</strong>Departments</div>
+    <div class="stat"><strong>{{ available_doctors }}</strong>Doctors Available</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Today's Appointments</h2>
+  {% if todays_appointments %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th></tr>
+    {% for appt in todays_appointments %}
+    <tr>
+      <td>{{ appt.time }}</td>
+      <td><a href="{{ appt.patient.get_absolute_url }}">{{ appt.patient }}</a></td>
+      <td><a href="{{ appt.doctor.get_absolute_url }}">{{ appt.doctor.full_name }}</a></td>
+      <td>{{ appt.reason }}</td>
+      <td><span class="badge {{ appt.status }}">{{ appt.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No appointments today. <a href="{% url 'appointment_create' %}">Book one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Departments</h2>
+  {% if departments %}
+  <table>
+    <tr><th>Department</th><th>Doctors</th><th>Appointments Today</th></tr>
+    {% for dept in departments %}
+    <tr>
+      <td>{{ dept.name }}</td>
+      <td>{{ dept.dept_doctor_count }}</td>
+      <td>{{ dept.dept_appointment_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No departments yet. <a href="{% url 'department_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% if upcoming_appointments %}
+<div class="card">
+  <h2>Upcoming Appointments</h2>
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th></tr>
+    {% for appt in upcoming_appointments %}
+    <tr>
+      <td>{{ appt.date }}</td>
+      <td>{{ appt.time }}</td>
+      <td><a href="{{ appt.patient.get_absolute_url }}">{{ appt.patient }}</a></td>
+      <td>{{ appt.doctor.full_name }}</td>
+      <td>{{ appt.reason }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

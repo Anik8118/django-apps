@@ -1,0 +1,12 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Delete Doctor — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete {{ doctor.full_name }}?</h2>
+  <p>A doctor with appointments on record cannot be deleted.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'doctor_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

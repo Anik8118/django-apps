@@ -1,0 +1,39 @@
+{% extends 'hospital/base.html' %}
+{% block title %}{{ patient }} — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ patient }}</h2>
+  <table class="detail-table">
+    <tr><th>Date of birth</th><td>{{ patient.date_of_birth }} (age {{ patient.age }})</td></tr>
+    <tr><th>Gender</th><td>{{ patient.get_gender_display }}</td></tr>
+    <tr><th>Blood group</th><td>{{ patient.blood_group|default:"—" }}</td></tr>
+    <tr><th>Phone</th><td>{{ patient.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ patient.email|default:"—" }}</td></tr>
+    <tr><th>Address</th><td>{{ patient.address|default:"—" }}</td></tr>
+    <tr><th>Registered</th><td>{{ patient.created_at }}</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="{% url 'patient_update' patient.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'patient_delete' patient.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'patient_list' %}">All patients</a>
+    <a class="btn" href="{% url 'appointment_create' %}">Book Appointment</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Appointments</h2>
+  {% if appointments %}
+  <table>
+    <tr><th>Date</th><th>Time</th><th>Doctor</th><th>Reason</th><th>Status</th></tr>
+    {% for appt in appointments %}
+    <tr>
+      <td>{{ appt.date }}</td>
+      <td>{{ appt.time }}</td>
+      <td>{{ appt.doctor.full_name }} ({{ appt.doctor.department }})</td>
+      <td>{{ appt.reason }}</td>
+      <td><span class="badge {{ appt.status }}">{{ appt.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No appointments for this patient yet.</p>{% endif %}
+</div>
+{% endblock %}

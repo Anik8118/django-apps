@@ -1,0 +1,11 @@
+{% extends 'hospital/base.html' %}
+{% block title %}{{ title }} — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'doctor_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

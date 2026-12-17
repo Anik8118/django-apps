@@ -1,0 +1,22 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Appointment #{{ appointment.pk }} — Hospital Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Appointment #{{ appointment.pk }}</h2>
+  <table class="detail-table">
+    <tr><th>Patient</th><td><a href="{{ appointment.patient.get_absolute_url }}">{{ appointment.patient }}</a></td></tr>
+    <tr><th>Doctor</th><td><a href="{{ appointment.doctor.get_absolute_url }}">{{ appointment.doctor.full_name }}</a> ({{ appointment.doctor.department }})</td></tr>
+    <tr><th>Date</th><td>{{ appointment.date }}</td></tr>
+    <tr><th>Time</th><td>{{ appointment.time }}</td></tr>
+    <tr><th>Status</th><td><span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span></td></tr>
+    <tr><th>Reason</th><td>{{ appointment.reason }}</td></tr>
+    <tr><th>Notes</th><td>{{ appointment.notes|default:"—" }}</td></tr>
+    <tr><th>Booked</th><td>{{ appointment.created_at }}</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="{% url 'appointment_update' appointment.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'appointment_delete' appointment.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'appointment_list' %}">All appointments</a>
+  </p>
+</div>
+{% endblock %}
