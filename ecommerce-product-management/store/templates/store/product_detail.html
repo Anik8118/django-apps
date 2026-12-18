@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ product.name }}</h2>
+  <table class="detail-table">
+    <tr><th>SKU</th><td>{{ product.sku }}</td></tr>
+    <tr><th>Category</th><td>{{ product.category }}</td></tr>
+    <tr><th>Price</th><td>৳{{ product.price }}</td></tr>
+    <tr><th>Stock</th><td><span class="badge {{ product.stock_status }}">{{ product.stock_quantity }}{% if product.is_low_stock %} — low stock{% elif product.is_out_of_stock %} — out of stock{% endif %}</span></td></tr>
+    <tr><th>Active</th><td>{% if product.is_active %}Yes{% else %}No{% endif %}</td></tr>
+    <tr><th>Description</th><td>{{ product.description|default:"—" }}</td></tr>
+    {% if product.image_url %}<tr><th>Image</th><td><a href="{{ product.image_url }}">View image</a></td></tr>{% endif %}
+  </table>
+  <p>
+    <a class="btn" href="{% url 'product_update' product.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'product_delete' product.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'product_list' %}">All products</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Recent Orders Containing This Product</h2>
+  {% if order_items %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Quantity</th><th>Unit Price</th><th>Subtotal</th></tr>
+    {% for item in order_items %}
+    <tr>
+      <td><a href="{{ item.order.get_absolute_url }}">Order #{{ item.order.pk }}</a></td>
+      <td>{{ item.order.customer }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>৳{{ item.unit_price }}</td>
+      <td>৳{{ item.subtotal }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders for this product yet.</p>{% endif %}
+</div>
+{% endblock %}

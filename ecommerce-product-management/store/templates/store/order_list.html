@@ -1,0 +1,43 @@
+{% extends 'store/base.html' %}
+{% block title %}Orders — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Orders</h2>
+  <form class="search-bar" method="get">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="customer">
+      <option value="">All customers</option>
+      {% for customer in customers %}
+      <option value="{{ customer.pk }}"{% if selected_customer == customer.pk|stringformat:"s" %} selected{% endif %}>{{ customer }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ date_filter }}">
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <p><a class="btn" href="{% url 'order_create' %}">+ New Order</a></p>
+  {% if orders %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+    {% for order in orders %}
+    <tr>
+      <td><a href="{{ order.get_absolute_url }}">Order #{{ order.pk }}</a></td>
+      <td>{{ order.customer }}</td>
+      <td>{{ order.item_count }}</td>
+      <td>৳{{ order.total }}</td>
+      <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td>{{ order.created_at|date:"d M Y" }}</td>
+      <td>
+        <a href="{% url 'order_update' order.pk %}">Edit</a> |
+        <a href="{% url 'order_delete' order.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders found.</p>{% endif %}
+</div>
+{% endblock %}

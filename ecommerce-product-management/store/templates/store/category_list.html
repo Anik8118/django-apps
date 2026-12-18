@@ -1,0 +1,24 @@
+{% extends 'store/base.html' %}
+{% block title %}Categories — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Categories</h2>
+  <p><a class="btn" href="{% url 'category_create' %}">+ Add Category</a></p>
+  {% if categories %}
+  <table>
+    <tr><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr>
+    {% for category in categories %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.description|default:"—" }}</td>
+      <td>{{ category.category_product_count }}</td>
+      <td>
+        <a href="{% url 'category_update' category.pk %}">Edit</a> |
+        <a href="{% url 'category_delete' category.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet.</p>{% endif %}
+</div>
+{% endblock %}

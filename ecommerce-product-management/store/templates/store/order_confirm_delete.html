@@ -1,0 +1,12 @@
+{% extends 'store/base.html' %}
+{% block title %}Delete Order — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Order #{{ order.pk }}?</h2>
+  <p>Deleting this order returns its items to stock (unless it was already cancelled).</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'order_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

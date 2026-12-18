@@ -1,0 +1,41 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.pk }} — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Order #{{ order.pk }}</h2>
+  <table class="detail-table">
+    <tr><th>Customer</th><td><a href="{{ order.customer.get_absolute_url }}">{{ order.customer }}</a></td></tr>
+    <tr><th>Status</th><td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td></tr>
+    <tr><th>Placed</th><td>{{ order.created_at|date:"d M Y, H:i" }}</td></tr>
+    <tr><th>Last Updated</th><td>{{ order.updated_at|date:"d M Y, H:i" }}</td></tr>
+    <tr><th>Notes</th><td>{{ order.notes|default:"—" }}</td></tr>
+  </table>
+  <p>
+    <a class="btn" href="{% url 'order_update' order.pk %}">Edit</a>
+    {% if order.can_cancel %}
+    <form method="post" action="{% url 'order_cancel' order.pk %}" style="display: inline;">{% csrf_token %}
+      <button class="btn danger" type="submit">Cancel Order</button>
+    </form>
+    {% endif %}
+    <a class="btn danger" href="{% url 'order_delete' order.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'order_list' %}">All orders</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Items</h2>
+  {% if order.items.all %}
+  <table>
+    <tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Subtotal</th></tr>
+    {% for item in order.items.all %}
+    <tr>
+      <td><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></td>
+      <td>৳{{ item.unit_price }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>৳{{ item.subtotal }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row"><td colspan="3">Total</td><td>৳{{ order.total }}</td></tr>
+  </table>
+  {% else %}<p>No items in this order.</p>{% endif %}
+</div>
+{% endblock %}

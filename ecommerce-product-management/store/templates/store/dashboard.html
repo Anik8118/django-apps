@@ -1,0 +1,67 @@
+{% extends 'store/base.html' %}
+{% block title %}Dashboard — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Store at a Glance</h2>
+  <div class="stats">
+    <div class="stat good"><strong>৳{{ revenue }}</strong>Total Revenue</div>
+    <div class="stat"><strong>{{ total_orders }}</strong>Total Orders</div>
+    <div class="stat"><strong>{{ pending_orders }}</strong>Pending Orders</div>
+    <div class="stat"><strong>{{ total_products }}</strong>Total Products</div>
+    <div class="stat"><strong>{{ total_categories }}</strong>Categories</div>
+    <div class="stat"><strong>{{ total_customers }}</strong>Customers</div>
+    <div class="stat warn"><strong>{{ low_stock_count }}</strong>Low Stock</div>
+    <div class="stat warn"><strong>{{ out_of_stock_count }}</strong>Out of Stock</div>
+  </div>
+</div>
+{% if low_stock_products %}
+<div class="card">
+  <h2>Low Stock Alert</h2>
+  <table>
+    <tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Price</th></tr>
+    {% for product in low_stock_products %}
+    <tr>
+      <td><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></td>
+      <td>{{ product.sku }}</td>
+      <td>{{ product.category }}</td>
+      <td><span class="badge {{ product.stock_status }}">{% if product.stock_quantity <= 0 %}Out of stock{% else %}{{ product.stock_quantity }} left{% endif %}</span></td>
+      <td>৳{{ product.price }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Recent Orders</h2>
+  {% if recent_orders %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+    {% for order in recent_orders %}
+    <tr>
+      <td><a href="{{ order.get_absolute_url }}">Order #{{ order.pk }}</a></td>
+      <td><a href="{{ order.customer.get_absolute_url }}">{{ order.customer }}</a></td>
+      <td>{{ order.item_count }}</td>
+      <td>৳{{ order.total }}</td>
+      <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td>{{ order.created_at|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders yet. <a href="{% url 'order_create' %}">Create one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Categories</h2>
+  {% if categories %}
+  <table>
+    <tr><th>Category</th><th>Products</th><th>Orders</th></tr>
+    {% for category in categories %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.category_product_count }}</td>
+      <td>{{ category.category_order_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet. <a href="{% url 'category_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

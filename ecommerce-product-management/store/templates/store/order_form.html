@@ -1,0 +1,22 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ title }} — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    {% if formset %}
+    <h3>Items</h3>
+    <p class="meta">Leave the unit price blank to use the product's current price.</p>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    {% for item_form in formset %}
+    <div class="card">
+      {{ item_form.as_p }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'order_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

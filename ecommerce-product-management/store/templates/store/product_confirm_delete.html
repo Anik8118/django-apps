@@ -1,0 +1,12 @@
+{% extends 'store/base.html' %}
+{% block title %}Delete Product — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete {{ product.name }}?</h2>
+  <p>A product that appears in orders cannot be deleted — deactivate it instead.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'product_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

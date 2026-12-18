@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+{% block title %}Customers — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <form class="search-bar" method="get">
+    <input type="text" name="q" placeholder="Search name, email or phone" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'customer_create' %}">+ Register Customer</a></p>
+  {% if customers %}
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
+    {% for customer in customers %}
+    <tr>
+      <td><a href="{{ customer.get_absolute_url }}">{{ customer }}</a></td>
+      <td>{{ customer.email }}</td>
+      <td>{{ customer.phone }}</td>
+      <td>{{ customer.order_count }}</td>
+      <td>৳{{ customer.total_spent }}</td>
+      <td>
+        <a href="{% url 'customer_update' customer.pk %}">Edit</a> |
+        <a href="{% url 'customer_delete' customer.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers found.</p>{% endif %}
+</div>
+{% endblock %}

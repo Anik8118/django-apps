@@ -1,0 +1,12 @@
+{% extends 'store/base.html' %}
+{% block title %}Delete Customer — E-commerce Product Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete {{ customer }}?</h2>
+  <p>A customer with orders on record cannot be deleted.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'customer_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
