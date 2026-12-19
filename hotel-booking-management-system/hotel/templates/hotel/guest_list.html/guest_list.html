@@ -1,0 +1,26 @@
+{% extends 'hotel/base.html' %}
+{% block title %}Guests — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Guests</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'guest_create' %}">+ Register Guest</a>
+  </form>
+  {% if guests %}
+  <table>
+    <tr><th>Name</th><th>Phone</th><th>Email</th><th>Bookings</th><th>Total Spent</th></tr>
+    {% for guest in guests %}
+    <tr>
+      <td><a href="{{ guest.get_absolute_url }}">{{ guest }}</a></td>
+      <td>{{ guest.phone }}</td>
+      <td>{{ guest.email }}</td>
+      <td>{{ guest.booking_count }}</td>
+      <td>৳{{ guest.total_spent }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No guests yet. <a href="{% url 'guest_create' %}">Register one</a>.</p>{% endif %}
+</div>
+{% endblock %}
