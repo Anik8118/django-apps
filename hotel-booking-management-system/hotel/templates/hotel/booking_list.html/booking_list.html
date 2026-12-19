@@ -1,0 +1,47 @@
+{% extends 'hotel/base.html' %}
+{% block title %}Bookings — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Bookings</h2>
+  <form method="get" class="search-bar">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="guest">
+      <option value="">All guests</option>
+      {% for guest in guests %}
+      <option value="{{ guest.pk }}" {% if selected_guest == guest.pk|stringformat:"s" %}selected{% endif %}>{{ guest }}</option>
+      {% endfor %}
+    </select>
+    <select name="room">
+      <option value="">All rooms</option>
+      {% for room in rooms %}
+      <option value="{{ room.pk }}" {% if selected_room == room.pk|stringformat:"s" %}selected{% endif %}>Room {{ room.number }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ date_filter }}">
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+  </form>
+  {% if bookings %}
+  <table>
+    <tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Bill</th><th>Status</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.get_absolute_url }}">Booking #{{ booking.pk }}</a></td>
+      <td><a href="{{ booking.guest.get_absolute_url }}">{{ booking.guest }}</a></td>
+      <td><a href="{{ booking.room.get_absolute_url }}">Room {{ booking.room.number }}</a></td>
+      <td>{{ booking.check_in|date:"d M Y" }}</td>
+      <td>{{ booking.check_out|date:"d M Y" }}</td>
+      <td>{{ booking.nights }}</td>
+      <td>৳{{ booking.total_bill }}</td>
+      <td><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings yet. <a href="{% url 'booking_create' %}">Create one</a>.</p>{% endif %}
+</div>
+{% endblock %}
