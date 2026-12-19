@@ -1,0 +1,38 @@
+{% extends 'hotel/base.html' %}
+{% block title %}Rooms — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Rooms</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search room number…" value="{{ query }}">
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'room_create' %}">+ Add Room</a>
+  </form>
+  {% if rooms %}
+  <table>
+    <tr><th>Room</th><th>Type</th><th>Price / Night</th><th>Capacity</th><th>Status</th></tr>
+    {% for room in rooms %}
+    <tr>
+      <td><a href="{{ room.get_absolute_url }}">Room {{ room.number }}</a></td>
+      <td>{{ room.get_room_type_display }}</td>
+      <td>৳{{ room.price_per_night }}</td>
+      <td>{{ room.capacity }} guest{{ room.capacity|pluralize }}</td>
+      <td><span class="badge {{ room.status }}">{{ room.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No rooms yet. <a href="{% url 'room_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
