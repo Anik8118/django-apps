@@ -1,0 +1,13 @@
+{% extends 'hotel/base.html' %}
+{% block title %}Delete Room {{ room.number }} — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Room {{ room.number }}?</h2>
+  <p>Are you sure you want to delete Room {{ room.number }} ({{ room.get_room_type_display }}, ৳{{ room.price_per_night }} per night)? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ room.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
