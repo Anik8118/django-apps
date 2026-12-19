@@ -1,0 +1,37 @@
+{% extends 'hotel/base.html' %}
+{% block title %}{{ guest }} — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ guest }}</h2>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ guest.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ guest.email }}</td></tr>
+    {% if guest.address %}<tr><th>Address</th><td>{{ guest.address }}</td></tr>{% endif %}
+    <tr><th>Bookings</th><td>{{ guest.booking_count }}</td></tr>
+    <tr><th>Total Spent</th><td>৳{{ guest.total_spent }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'guest_update' guest.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'guest_delete' guest.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'guest_list' %}">Back to Guests</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Bookings by {{ guest.first_name }}</h2>
+  {% if bookings %}
+  <table>
+    <tr><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Bill</th><th>Status</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.room.get_absolute_url }}">Room {{ booking.room.number }}</a></td>
+      <td>{{ booking.check_in|date:"d M Y" }}</td>
+      <td>{{ booking.check_out|date:"d M Y" }}</td>
+      <td>{{ booking.nights }}</td>
+      <td>৳{{ booking.total_bill }}</td>
+      <td><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings for this guest yet.</p>{% endif %}
+</div>
+{% endblock %}
