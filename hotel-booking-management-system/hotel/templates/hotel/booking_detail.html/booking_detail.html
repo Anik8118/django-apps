@@ -1,0 +1,32 @@
+{% extends 'hotel/base.html' %}
+{% block title %}Booking #{{ booking.pk }} — Hotel Booking Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Booking #{{ booking.pk }} <span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Guest</th><td><a href="{{ booking.guest.get_absolute_url }}">{{ booking.guest }}</a></td></tr>
+    <tr><th>Room</th><td><a href="{{ booking.room.get_absolute_url }}">Room {{ booking.room.number }} ({{ booking.room.get_room_type_display }})</a></td></tr>
+    <tr><th>Check-in</th><td>{{ booking.check_in|date:"d M Y" }}</td></tr>
+    <tr><th>Check-out</th><td>{{ booking.check_out|date:"d M Y" }}</td></tr>
+    <tr><th>Nights</th><td>{{ booking.nights }}</td></tr>
+    <tr><th>Price per Night</th><td>৳{{ booking.room.price_per_night }}</td></tr>
+    <tr><th>Total Bill</th><td><strong>৳{{ booking.total_bill }}</strong></td></tr>
+    {% if booking.notes %}<tr><th>Notes</th><td>{{ booking.notes }}</td></tr>{% endif %}
+    <tr><th>Booked on</th><td>{{ booking.created_at|date:"d M Y, H:i" }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if booking.can_check_in %}
+    <form method="post" action="{% url 'booking_check_in' booking.pk %}">{% csrf_token %}<button class="btn" type="submit">Check In</button></form>
+    {% endif %}
+    {% if booking.can_complete %}
+    <form method="post" action="{% url 'booking_complete' booking.pk %}">{% csrf_token %}<button class="btn" type="submit">Complete Stay</button></form>
+    {% endif %}
+    {% if booking.can_cancel %}
+    <form method="post" action="{% url 'booking_cancel' booking.pk %}">{% csrf_token %}<button class="btn danger" type="submit">Cancel Booking</button></form>
+    {% endif %}
+    <a class="btn" href="{% url 'booking_update' booking.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'booking_delete' booking.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'booking_list' %}">Back to Bookings</a>
+  </div>
+</div>
+{% endblock %}
