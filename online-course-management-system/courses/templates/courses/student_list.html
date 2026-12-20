@@ -1,0 +1,26 @@
+{% extends 'courses/base.html' %}
+{% block title %}Students — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Students</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'student_create' %}">+ Register Student</a>
+  </form>
+  {% if students %}
+  <table>
+    <tr><th>Student</th><th>Email</th><th>Phone</th><th>Enrollments</th><th>Total Spent</th></tr>
+    {% for student in students %}
+    <tr>
+      <td><a href="{{ student.get_absolute_url }}">{{ student }}</a></td>
+      <td>{{ student.email }}</td>
+      <td>{{ student.phone }}</td>
+      <td>{{ student.enrollment_count }}</td>
+      <td>৳{{ student.total_spent }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No students yet. <a href="{% url 'student_create' %}">Register one</a>.</p>{% endif %}
+</div>
+{% endblock %}

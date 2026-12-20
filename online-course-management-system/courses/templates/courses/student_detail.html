@@ -1,0 +1,35 @@
+{% extends 'courses/base.html' %}
+{% block title %}{{ student }} — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ student }}</h2>
+  <table class="detail-table">
+    <tr><th>Email</th><td>{{ student.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ student.phone }}</td></tr>
+    {% if student.address %}<tr><th>Address</th><td>{{ student.address }}</td></tr>{% endif %}
+    <tr><th>Enrollments</th><td>{{ student.enrollment_count }}</td></tr>
+    <tr><th>Total Spent</th><td>৳{{ student.total_spent }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'student_update' student.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'student_delete' student.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'student_list' %}">Back to Students</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Enrollments for {{ student.first_name }}</h2>
+  {% if enrollments %}
+  <table>
+    <tr><th>Course</th><th>Enrolled</th><th>Progress</th><th>Status</th></tr>
+    {% for enrollment in enrollments %}
+    <tr>
+      <td><a href="{{ enrollment.course.get_absolute_url }}">{{ enrollment.course.title }}</a></td>
+      <td>{{ enrollment.enrolled_date|date:"d M Y" }}</td>
+      <td>{{ enrollment.progress }}%</td>
+      <td><span class="badge {{ enrollment.status }}">{{ enrollment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No enrollments yet.</p>{% endif %}
+</div>
+{% endblock %}

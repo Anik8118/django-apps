@@ -1,0 +1,65 @@
+{% extends 'courses/base.html' %}
+{% block title %}Dashboard — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Courses at a Glance</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_courses }}</strong>Total Courses</div>
+    <div class="stat good"><strong>{{ published_courses }}</strong>Published Courses</div>
+    <div class="stat"><strong>{{ draft_courses }}</strong>Draft Courses</div>
+    <div class="stat"><strong>{{ total_students }}</strong>Total Students</div>
+    <div class="stat"><strong>{{ total_enrollments }}</strong>Total Enrollments</div>
+    <div class="stat"><strong>{{ active_enrollments }}</strong>Active Enrollments</div>
+    <div class="stat"><strong>{{ total_lessons }}</strong>Total Lessons</div>
+    <div class="stat good"><strong>৳{{ revenue }}</strong>Total Revenue</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Courses by Category</h2>
+  {% if courses_by_category %}
+  <table>
+    <tr><th>Category</th><th>Courses</th></tr>
+    {% for category in courses_by_category %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.course_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet. <a href="{% url 'category_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Enrollments</h2>
+  {% if recent_enrollments %}
+  <table>
+    <tr><th>Student</th><th>Course</th><th>Enrolled</th><th>Progress</th><th>Status</th></tr>
+    {% for enrollment in recent_enrollments %}
+    <tr>
+      <td><a href="{{ enrollment.student.get_absolute_url }}">{{ enrollment.student }}</a></td>
+      <td><a href="{{ enrollment.course.get_absolute_url }}">{{ enrollment.course.title }}</a></td>
+      <td>{{ enrollment.enrolled_date|date:"d M Y" }}</td>
+      <td>{{ enrollment.progress }}%</td>
+      <td><span class="badge {{ enrollment.status }}">{{ enrollment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No enrollments yet. <a href="{% url 'enrollment_create' %}">Enroll a student</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Courses</h2>
+  {% if recent_courses %}
+  <table>
+    <tr><th>Course</th><th>Category</th><th>Instructor</th><th>Price</th><th>Status</th></tr>
+    {% for course in recent_courses %}
+    <tr>
+      <td><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+      <td>{{ course.category.name }}</td>
+      <td>{{ course.instructor }}</td>
+      <td>৳{{ course.price }}</td>
+      <td><span class="badge {{ course.status }}">{{ course.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No courses yet. <a href="{% url 'course_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

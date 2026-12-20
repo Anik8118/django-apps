@@ -1,0 +1,13 @@
+{% extends 'courses/base.html' %}
+{% block title %}Delete {{ course.title }} — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ course.title }}"?</h2>
+  <p>Are you sure you want to delete the course "{{ course.title }}" by {{ course.instructor }} (৳{{ course.price }})? Its lessons will be deleted too. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ course.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'courses/base.html' %}
+{% block title %}Enrollment #{{ enrollment.pk }} — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Enrollment #{{ enrollment.pk }} <span class="badge {{ enrollment.status }}">{{ enrollment.get_status_display }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Student</th><td><a href="{{ enrollment.student.get_absolute_url }}">{{ enrollment.student }}</a></td></tr>
+    <tr><th>Course</th><td><a href="{{ enrollment.course.get_absolute_url }}">{{ enrollment.course.title }}</a></td></tr>
+    <tr><th>Course Price</th><td>৳{{ enrollment.course.price }}</td></tr>
+    <tr><th>Enrolled Date</th><td>{{ enrollment.enrolled_date|date:"d M Y" }}</td></tr>
+    <tr><th>Status</th><td>{{ enrollment.get_status_display }}</td></tr>
+    <tr><th>Progress</th><td>
+      <div class="progress-bar"><span style="width: {{ enrollment.progress }}%"></span></div>
+      {{ enrollment.progress }}%
+    </td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'enrollment_update' enrollment.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'enrollment_delete' enrollment.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'enrollment_list' %}">Back to Enrollments</a>
+    {% if enrollment.is_active %}
+    <form method="post" action="{% url 'enrollment_complete' enrollment.pk %}">
+      {% csrf_token %}
+      <button class="btn" type="submit">Mark Completed</button>
+    </form>
+    <form method="post" action="{% url 'enrollment_drop' enrollment.pk %}">
+      {% csrf_token %}
+      <button class="btn danger" type="submit">Drop</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

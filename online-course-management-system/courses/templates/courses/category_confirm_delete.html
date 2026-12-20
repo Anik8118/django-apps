@@ -1,0 +1,13 @@
+{% extends 'courses/base.html' %}
+{% block title %}Delete {{ category.name }} — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ category.name }}"?</h2>
+  <p>Are you sure you want to delete the category "{{ category.name }}"? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'category_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

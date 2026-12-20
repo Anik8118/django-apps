@@ -1,0 +1,40 @@
+{% extends 'courses/base.html' %}
+{% block title %}Courses — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Courses</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search title or instructor…" value="{{ query }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for category in categories %}
+      <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'course_create' %}">+ Add Course</a>
+  </form>
+  {% if courses %}
+  <table>
+    <tr><th>Course</th><th>Category</th><th>Instructor</th><th>Price</th><th>Duration</th><th>Students</th><th>Status</th></tr>
+    {% for course in courses %}
+    <tr>
+      <td><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+      <td>{{ course.category.name }}</td>
+      <td>{{ course.instructor }}</td>
+      <td>৳{{ course.price }}</td>
+      <td>{{ course.duration }}</td>
+      <td>{{ course.enrollment_count }}</td>
+      <td><span class="badge {{ course.status }}">{{ course.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No courses yet. <a href="{% url 'course_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

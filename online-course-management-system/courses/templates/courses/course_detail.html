@@ -1,0 +1,59 @@
+{% extends 'courses/base.html' %}
+{% block title %}{{ course.title }} — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ course.title }} <span class="badge {{ course.status }}">{{ course.get_status_display }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Category</th><td>{{ course.category.name }}</td></tr>
+    <tr><th>Instructor</th><td>{{ course.instructor }}</td></tr>
+    <tr><th>Price</th><td>৳{{ course.price }}</td></tr>
+    <tr><th>Duration</th><td>{{ course.duration }}</td></tr>
+    <tr><th>Lessons</th><td>{{ course.lesson_count }} lesson{{ course.lesson_count|pluralize }} ({{ course.total_lesson_minutes }} minutes)</td></tr>
+    <tr><th>Enrollments</th><td>{{ course.enrollment_count }} ({{ course.active_enrollment_count }} active)</td></tr>
+    {% if course.description %}<tr><th>Description</th><td>{{ course.description }}</td></tr>{% endif %}
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'course_update' course.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'course_delete' course.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'course_list' %}">Back to Courses</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Lessons</h2>
+  {% if lessons %}
+  <table>
+    <tr><th>#</th><th>Lesson</th><th>Duration</th><th></th></tr>
+    {% for lesson in lessons %}
+    <tr>
+      <td>{{ lesson.order }}</td>
+      <td>{{ lesson.title }}</td>
+      <td>{{ lesson.duration_minutes }} min</td>
+      <td>
+        <a href="{% url 'lesson_update' lesson.pk %}">Edit</a> |
+        <a href="{% url 'lesson_delete' lesson.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No lessons yet.</p>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{% url 'lesson_create' course.pk %}">+ Add Lesson</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Enrollments for this Course</h2>
+  {% if enrollments %}
+  <table>
+    <tr><th>Student</th><th>Enrolled</th><th>Progress</th><th>Status</th></tr>
+    {% for enrollment in enrollments %}
+    <tr>
+      <td><a href="{{ enrollment.student.get_absolute_url }}">{{ enrollment.student }}</a></td>
+      <td>{{ enrollment.enrolled_date|date:"d M Y" }}</td>
+      <td>{{ enrollment.progress }}%</td>
+      <td><span class="badge {{ enrollment.status }}">{{ enrollment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No enrollments for this course yet.</p>{% endif %}
+</div>
+{% endblock %}

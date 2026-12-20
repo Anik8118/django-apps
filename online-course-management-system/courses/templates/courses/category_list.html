@@ -1,0 +1,28 @@
+{% extends 'courses/base.html' %}
+{% block title %}Categories — Online Course Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Categories</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search category…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'category_create' %}">+ Add Category</a>
+  </form>
+  {% if categories %}
+  <table>
+    <tr><th>Category</th><th>Description</th><th>Courses</th><th></th></tr>
+    {% for category in categories %}
+    <tr>
+      <td>{{ category.name }}</td>
+      <td>{{ category.description }}</td>
+      <td>{{ category.course_count }}</td>
+      <td>
+        <a href="{% url 'category_update' category.pk %}">Edit</a> |
+        <a href="{% url 'category_delete' category.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No categories yet. <a href="{% url 'category_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
