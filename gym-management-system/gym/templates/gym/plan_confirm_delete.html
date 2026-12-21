@@ -1,0 +1,13 @@
+{% extends 'gym/base.html' %}
+{% block title %}Delete {{ plan.name }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ plan.name }}"?</h2>
+  <p>Are you sure you want to delete the plan "{{ plan.name }}" (৳{{ plan.fee }} / {{ plan.duration_months }} month{{ plan.duration_months|pluralize }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'plan_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
