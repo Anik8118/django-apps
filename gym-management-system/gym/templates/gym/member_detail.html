@@ -1,0 +1,77 @@
+{% extends 'gym/base.html' %}
+{% block title %}{{ member }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ member }} <span class="badge {% if member.has_active_membership %}active{% endif %}">{{ member.membership_status }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ member.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ member.email }}</td></tr>
+    {% if member.date_of_birth %}<tr><th>Date of Birth</th><td>{{ member.date_of_birth|date:"d M Y" }}{% if member.age %} (age {{ member.age }}){% endif %}</td></tr>{% endif %}
+    <tr><th>Gender</th><td>{{ member.get_gender_display }}</td></tr>
+    <tr><th>Joined</th><td>{{ member.joined_date|date:"d M Y" }}</td></tr>
+    {% if member.address %}<tr><th>Address</th><td>{{ member.address }}</td></tr>{% endif %}
+    <tr><th>Total Paid</th><td>৳{{ member.total_paid }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'member_update' member.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'member_delete' member.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'member_list' %}">Back to Members</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Memberships</h2>
+  {% if memberships %}
+  <table>
+    <tr><th>Plan</th><th>Start</th><th>End</th><th>Status</th><th>Fee</th><th>Paid</th><th>Due</th></tr>
+    {% for membership in memberships %}
+    <tr>
+      <td><a href="{{ membership.get_absolute_url }}">{{ membership.plan.name }}</a></td>
+      <td>{{ membership.start_date|date:"d M Y" }}</td>
+      <td>{{ membership.end_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ membership.status }}">{{ membership.get_status_display }}</span></td>
+      <td>৳{{ membership.fee }}</td>
+      <td>৳{{ membership.amount_paid }}</td>
+      <td>৳{{ membership.balance_due }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No memberships yet.</p>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{% url 'membership_create' %}">+ New Membership</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Class Bookings</h2>
+  {% if bookings %}
+  <table>
+    <tr><th>Class</th><th>Booked</th><th>Status</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.gym_class.get_absolute_url }}">{{ booking.gym_class.name }}</a></td>
+      <td>{{ booking.booked_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings yet.</p>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Payments</h2>
+  {% if payments %}
+  <table>
+    <tr><th>Amount</th><th>Date</th><th>Method</th><th>Status</th></tr>
+    {% for payment in payments %}
+    <tr>
+      <td>৳{{ payment.amount }}</td>
+      <td>{{ payment.payment_date|date:"d M Y" }}</td>
+      <td>{{ payment.get_method_display }}</td>
+      <td><span class="badge {{ payment.status }}">{{ payment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No payments yet.</p>{% endif %}
+</div>
+{% endblock %}
