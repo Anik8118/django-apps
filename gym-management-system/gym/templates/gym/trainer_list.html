@@ -1,0 +1,26 @@
+{% extends 'gym/base.html' %}
+{% block title %}Trainers — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Trainers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, specialization or email…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'trainer_create' %}">+ Add Trainer</a>
+  </form>
+  {% if trainers %}
+  <table>
+    <tr><th>Trainer</th><th>Phone</th><th>Email</th><th>Specialization</th><th>Classes</th></tr>
+    {% for trainer in trainers %}
+    <tr>
+      <td><a href="{{ trainer.get_absolute_url }}">{{ trainer }}</a></td>
+      <td>{{ trainer.phone }}</td>
+      <td>{{ trainer.email }}</td>
+      <td>{{ trainer.specialization }}</td>
+      <td>{{ trainer.class_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No trainers yet. <a href="{% url 'trainer_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
