@@ -1,0 +1,13 @@
+{% extends 'gym/base.html' %}
+{% block title %}Delete Payment #{{ payment.pk }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Payment #{{ payment.pk }}?</h2>
+  <p>Are you sure you want to delete the payment of ৳{{ payment.amount }} from {{ payment.membership.member }} ({{ payment.payment_date|date:"d M Y" }}, {{ payment.get_method_display }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ payment.membership.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
