@@ -1,0 +1,39 @@
+{% extends 'gym/base.html' %}
+{% block title %}{{ trainer }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ trainer }}</h2>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ trainer.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ trainer.email }}</td></tr>
+    <tr><th>Specialization</th><td>{{ trainer.specialization }}</td></tr>
+    <tr><th>Hire Date</th><td>{{ trainer.hire_date|date:"d M Y" }}</td></tr>
+    <tr><th>Classes</th><td>{{ trainer.class_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'trainer_update' trainer.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'trainer_delete' trainer.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'trainer_list' %}">Back to Trainers</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Classes Run by {{ trainer.first_name }}</h2>
+  {% if classes %}
+  <table>
+    <tr><th>Class</th><th>Day</th><th>Time</th><th>Capacity</th><th>Booked</th></tr>
+    {% for gym_class in classes %}
+    <tr>
+      <td><a href="{{ gym_class.get_absolute_url }}">{{ gym_class.name }}</a></td>
+      <td>{{ gym_class.get_day_of_week_display }}</td>
+      <td>{{ gym_class.start_time|time:"H:i" }} – {{ gym_class.end_time|time:"H:i" }}</td>
+      <td>{{ gym_class.capacity }}</td>
+      <td>{{ gym_class.booked_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No classes yet.</p>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{% url 'class_create' %}">+ Add Class</a>
+  </div>
+</div>
+{% endblock %}
