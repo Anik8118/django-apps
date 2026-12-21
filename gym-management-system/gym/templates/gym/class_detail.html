@@ -1,0 +1,39 @@
+{% extends 'gym/base.html' %}
+{% block title %}{{ gym_class.name }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ gym_class.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Trainer</th><td><a href="{{ gym_class.trainer.get_absolute_url }}">{{ gym_class.trainer }}</a> ({{ gym_class.trainer.specialization }})</td></tr>
+    <tr><th>Day</th><td>{{ gym_class.get_day_of_week_display }}{% if gym_class.is_today %} — today{% endif %}</td></tr>
+    <tr><th>Time</th><td>{{ gym_class.start_time|time:"H:i" }} – {{ gym_class.end_time|time:"H:i" }}</td></tr>
+    <tr><th>Capacity</th><td>{{ gym_class.capacity }}</td></tr>
+    <tr><th>Booked</th><td>{{ gym_class.booked_count }}</td></tr>
+    <tr><th>Spots Left</th><td>{% if gym_class.is_full %}Full{% else %}{{ gym_class.spots_left }}{% endif %}</td></tr>
+    {% if gym_class.description %}<tr><th>Description</th><td>{{ gym_class.description }}</td></tr>{% endif %}
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'class_update' gym_class.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'class_delete' gym_class.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'class_list' %}">Back to Classes</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Bookings for this Class</h2>
+  {% if bookings %}
+  <table>
+    <tr><th>Member</th><th>Booked</th><th>Status</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.member.get_absolute_url }}">{{ booking.member }}</a></td>
+      <td>{{ booking.booked_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings for this class yet.</p>{% endif %}
+  <div class="actions">
+    <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+  </div>
+</div>
+{% endblock %}
