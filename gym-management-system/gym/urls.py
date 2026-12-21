@@ -1,0 +1,78 @@
+"""URL configuration for the gym app."""
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    # Membership plans
+    path('plans/', views.plan_list, name='plan_list'),
+    path('plans/add/', views.plan_create, name='plan_create'),
+    path('plans/<int:pk>/edit/', views.plan_update, name='plan_update'),
+    path('plans/<int:pk>/delete/', views.plan_delete,
+         name='plan_delete'),
+    # Trainers
+    path('trainers/', views.trainer_list, name='trainer_list'),
+    path('trainers/add/', views.trainer_create, name='trainer_create'),
+    path('trainers/<int:pk>/', views.trainer_detail,
+         name='trainer_detail'),
+    path('trainers/<int:pk>/edit/', views.trainer_update,
+         name='trainer_update'),
+    path('trainers/<int:pk>/delete/', views.trainer_delete,
+         name='trainer_delete'),
+    # Members
+    path('members/', views.member_list, name='member_list'),
+    path('members/add/', views.member_create, name='member_create'),
+    path('members/<int:pk>/', views.member_detail,
+         name='member_detail'),
+    path('members/<int:pk>/edit/', views.member_update,
+         name='member_update'),
+    path('members/<int:pk>/delete/', views.member_delete,
+         name='member_delete'),
+    # Memberships
+    path('memberships/', views.membership_list, name='membership_list'),
+    path('memberships/add/', views.membership_create,
+         name='membership_create'),
+    path('memberships/<int:pk>/', views.membership_detail,
+         name='membership_detail'),
+    path('memberships/<int:pk>/edit/', views.membership_update,
+         name='membership_update'),
+    path('memberships/<int:pk>/delete/', views.membership_delete,
+         name='membership_delete'),
+    path('memberships/<int:pk>/cancel/', views.membership_cancel,
+         name='membership_cancel'),
+    path('memberships/<int:pk>/expire/', views.membership_expire,
+         name='membership_expire'),
+    path('memberships/<int:pk>/renew/', views.membership_renew,
+         name='membership_renew'),
+    # Classes
+    path('classes/', views.class_list, name='class_list'),
+    path('classes/add/', views.class_create, name='class_create'),
+    path('classes/<int:pk>/', views.class_detail, name='class_detail'),
+    path('classes/<int:pk>/edit/', views.class_update,
+         name='class_update'),
+    path('classes/<int:pk>/delete/', views.class_delete,
+         name='class_delete'),
+    # Bookings
+    path('bookings/', views.booking_list, name='booking_list'),
+    path('bookings/add/', views.booking_create, name='booking_create'),
+    path('bookings/<int:pk>/', views.booking_detail,
+         name='booking_detail'),
+    path('bookings/<int:pk>/edit/', views.booking_update,
+         name='booking_update'),
+    path('bookings/<int:pk>/delete/', views.booking_delete,
+         name='booking_delete'),
+    path('bookings/<int:pk>/cancel/', views.booking_cancel,
+         name='booking_cancel'),
+    path('bookings/<int:pk>/attend/', views.booking_attend,
+         name='booking_attend'),
+    # Payments
+    path('payments/', views.payment_list, name='payment_list'),
+    path('payments/add/', views.payment_create, name='payment_create'),
+    path('payments/<int:pk>/edit/', views.payment_update,
+         name='payment_update'),
+    path('payments/<int:pk>/delete/', views.payment_delete,
+         name='payment_delete'),
+    path('payments/<int:pk>/mark-paid/', views.payment_mark_paid,
+         name='payment_mark_paid'),
+]
