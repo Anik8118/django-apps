@@ -1,0 +1,42 @@
+{% extends 'gym/base.html' %}
+{% block title %}Payments — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Payments</h2>
+  <form method="get" class="search-bar">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="method">
+      <option value="">All methods</option>
+      {% for value, label in method_choices %}
+      <option value="{{ value }}" {% if method_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'payment_create' %}">+ Record Payment</a>
+  </form>
+  {% if payments %}
+  <table>
+    <tr><th>Member</th><th>Plan</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th><th></th></tr>
+    {% for payment in payments %}
+    <tr>
+      <td>{{ payment.membership.member }}</td>
+      <td>{{ payment.membership.plan.name }}</td>
+      <td>৳{{ payment.amount }}</td>
+      <td>{{ payment.payment_date|date:"d M Y" }}</td>
+      <td>{{ payment.get_method_display }}</td>
+      <td><span class="badge {{ payment.status }}">{{ payment.get_status_display }}</span></td>
+      <td>
+        <a href="{% url 'payment_update' payment.pk %}">Edit</a> |
+        <a href="{% url 'payment_delete' payment.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No payments yet. <a href="{% url 'payment_create' %}">Record one</a>.</p>{% endif %}
+</div>
+{% endblock %}
