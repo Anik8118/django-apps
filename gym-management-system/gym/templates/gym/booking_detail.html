@@ -1,0 +1,28 @@
+{% extends 'gym/base.html' %}
+{% block title %}Booking #{{ booking.pk }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ booking.member }} — {{ booking.gym_class.name }} <span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Member</th><td><a href="{{ booking.member.get_absolute_url }}">{{ booking.member }}</a></td></tr>
+    <tr><th>Class</th><td><a href="{{ booking.gym_class.get_absolute_url }}">{{ booking.gym_class.name }}</a></td></tr>
+    <tr><th>Trainer</th><td>{{ booking.gym_class.trainer }}</td></tr>
+    <tr><th>Day</th><td>{{ booking.gym_class.get_day_of_week_display }}</td></tr>
+    <tr><th>Time</th><td>{{ booking.gym_class.start_time|time:"H:i" }} – {{ booking.gym_class.end_time|time:"H:i" }}</td></tr>
+    <tr><th>Booked On</th><td>{{ booking.booked_date|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'booking_update' booking.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'booking_delete' booking.pk %}">Delete</a>
+    {% if booking.status == 'booked' %}
+    <form method="post" action="{% url 'booking_attend' booking.pk %}">
+      {% csrf_token %}<button class="btn" type="submit">Mark Attended</button>
+    </form>
+    <form method="post" action="{% url 'booking_cancel' booking.pk %}">
+      {% csrf_token %}<button class="btn danger" type="submit">Cancel Booking</button>
+    </form>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'booking_list' %}">Back to Bookings</a>
+  </div>
+</div>
+{% endblock %}
