@@ -1,0 +1,30 @@
+{% extends 'gym/base.html' %}
+{% block title %}Membership Plans — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Membership Plans</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search plans…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'plan_create' %}">+ Add Plan</a>
+  </form>
+  {% if plans %}
+  <table>
+    <tr><th>Plan</th><th>Duration</th><th>Fee</th><th>Members</th><th>Active</th><th></th></tr>
+    {% for plan in plans %}
+    <tr>
+      <td>{{ plan.name }}</td>
+      <td>{{ plan.duration_months }} month{{ plan.duration_months|pluralize }}</td>
+      <td>৳{{ plan.fee }}</td>
+      <td>{{ plan.member_count }}</td>
+      <td>{{ plan.active_member_count }}</td>
+      <td>
+        <a href="{% url 'plan_update' plan.pk %}">Edit</a> |
+        <a href="{% url 'plan_delete' plan.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No plans yet. <a href="{% url 'plan_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
