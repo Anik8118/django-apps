@@ -1,0 +1,31 @@
+{% extends 'gym/base.html' %}
+{% block title %}Members — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Members</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone…" value="{{ query }}">
+    <select name="status">
+      <option value="">All members</option>
+      <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active membership</option>
+      <option value="no_membership" {% if selected_status == "no_membership" %}selected{% endif %}>No membership</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'member_create' %}">+ Register Member</a>
+  </form>
+  {% if members %}
+  <table>
+    <tr><th>Member</th><th>Phone</th><th>Email</th><th>Joined</th><th>Membership</th></tr>
+    {% for member in members %}
+    <tr>
+      <td><a href="{{ member.get_absolute_url }}">{{ member }}</a></td>
+      <td>{{ member.phone }}</td>
+      <td>{{ member.email }}</td>
+      <td>{{ member.joined_date|date:"d M Y" }}</td>
+      <td>{{ member.membership_status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No members yet. <a href="{% url 'member_create' %}">Register one</a>.</p>{% endif %}
+</div>
+{% endblock %}
