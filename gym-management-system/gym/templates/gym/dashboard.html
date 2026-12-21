@@ -1,0 +1,100 @@
+{% extends 'gym/base.html' %}
+{% block title %}Dashboard — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Gym at a Glance</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_members }}</strong>Total Members</div>
+    <div class="stat good"><strong>{{ active_memberships }}</strong>Active Memberships</div>
+    <div class="stat"><strong>{{ total_trainers }}</strong>Trainers</div>
+    <div class="stat"><strong>{{ total_plans }}</strong>Membership Plans</div>
+    <div class="stat"><strong>{{ total_classes }}</strong>Classes</div>
+    <div class="stat"><strong>{{ todays_classes|length }}</strong>Classes Today</div>
+    <div class="stat good"><strong>৳{{ monthly_income }}</strong>Income This Month</div>
+    <div class="stat"><strong>৳{{ total_income }}</strong>Total Income</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Today's Classes ({{ today_name }})</h2>
+  {% if todays_classes %}
+  <table>
+    <tr><th>Class</th><th>Trainer</th><th>Time</th><th>Booked</th><th>Spots Left</th></tr>
+    {% for gym_class in todays_classes %}
+    <tr>
+      <td><a href="{{ gym_class.get_absolute_url }}">{{ gym_class.name }}</a></td>
+      <td>{{ gym_class.trainer }}</td>
+      <td>{{ gym_class.start_time|time:"H:i" }} – {{ gym_class.end_time|time:"H:i" }}</td>
+      <td>{{ gym_class.booked_count }} / {{ gym_class.capacity }}</td>
+      <td>{% if gym_class.is_full %}<span class="badge cancelled">Full</span>{% else %}{{ gym_class.spots_left }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No classes scheduled for today. <a href="{% url 'class_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Memberships Expiring Soon (next 7 days)</h2>
+  {% if expiring_soon %}
+  <table>
+    <tr><th>Member</th><th>Plan</th><th>Ends</th><th>Days Left</th></tr>
+    {% for membership in expiring_soon %}
+    <tr>
+      <td><a href="{{ membership.member.get_absolute_url }}">{{ membership.member }}</a></td>
+      <td>{{ membership.plan.name }}</td>
+      <td>{{ membership.end_date|date:"d M Y" }}</td>
+      <td>{{ membership.days_left }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No memberships expiring in the next 7 days.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Membership Plans</h2>
+  {% if plans %}
+  <table>
+    <tr><th>Plan</th><th>Duration</th><th>Fee</th><th>Members</th><th>Active</th></tr>
+    {% for plan in plans %}
+    <tr>
+      <td>{{ plan.name }}</td>
+      <td>{{ plan.duration_months }} month{{ plan.duration_months|pluralize }}</td>
+      <td>৳{{ plan.fee }}</td>
+      <td>{{ plan.member_count }}</td>
+      <td>{{ plan.active_member_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No plans yet. <a href="{% url 'plan_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Payments</h2>
+  {% if recent_payments %}
+  <table>
+    <tr><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr>
+    {% for payment in recent_payments %}
+    <tr>
+      <td><a href="{{ payment.membership.member.get_absolute_url }}">{{ payment.membership.member }}</a></td>
+      <td>{{ payment.membership.plan.name }}</td>
+      <td>৳{{ payment.amount }}</td>
+      <td>{{ payment.get_method_display }}</td>
+      <td>{{ payment.payment_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ payment.status }}">{{ payment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No payments yet. <a href="{% url 'payment_create' %}">Record one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Members</h2>
+  {% if recent_members %}
+  <table>
+    <tr><th>Member</th><th>Joined</th><th>Status</th></tr>
+    {% for member in recent_members %}
+    <tr>
+      <td><a href="{{ member.get_absolute_url }}">{{ member }}</a></td>
+      <td>{{ member.joined_date|date:"d M Y" }}</td>
+      <td>{{ member.membership_status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No members yet. <a href="{% url 'member_create' %}">Register one</a>.</p>{% endif %}
+</div>
+{% endblock %}
