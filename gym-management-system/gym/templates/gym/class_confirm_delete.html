@@ -1,0 +1,13 @@
+{% extends 'gym/base.html' %}
+{% block title %}Delete {{ gym_class.name }} — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ gym_class.name }}"?</h2>
+  <p>Are you sure you want to delete the class "{{ gym_class.name }}" ({{ gym_class.get_day_of_week_display }}, {{ gym_class.start_time|time:"H:i" }} – {{ gym_class.end_time|time:"H:i" }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ gym_class.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
