@@ -1,0 +1,36 @@
+{% extends 'gym/base.html' %}
+{% block title %}Bookings — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Class Bookings</h2>
+  <form method="get" class="search-bar">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="class">
+      <option value="">All classes</option>
+      {% for gym_class in classes %}
+      <option value="{{ gym_class.pk }}" {% if selected_class == gym_class.pk|stringformat:"s" %}selected{% endif %}>{{ gym_class.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'booking_create' %}">+ New Booking</a>
+  </form>
+  {% if bookings %}
+  <table>
+    <tr><th>Member</th><th>Class</th><th>Booked</th><th>Status</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.get_absolute_url }}">{{ booking.member }}</a></td>
+      <td>{{ booking.gym_class.name }}</td>
+      <td>{{ booking.booked_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings yet. <a href="{% url 'booking_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
