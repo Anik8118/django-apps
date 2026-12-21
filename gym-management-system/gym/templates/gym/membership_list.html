@@ -1,0 +1,40 @@
+{% extends 'gym/base.html' %}
+{% block title %}Memberships — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Memberships</h2>
+  <form method="get" class="search-bar">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="plan">
+      <option value="">All plans</option>
+      {% for plan in plans %}
+      <option value="{{ plan.pk }}" {% if selected_plan == plan.pk|stringformat:"s" %}selected{% endif %}>{{ plan.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'membership_create' %}">+ New Membership</a>
+  </form>
+  {% if memberships %}
+  <table>
+    <tr><th>Member</th><th>Plan</th><th>Start</th><th>End</th><th>Status</th><th>Fee</th><th>Paid</th><th>Due</th></tr>
+    {% for membership in memberships %}
+    <tr>
+      <td><a href="{{ membership.get_absolute_url }}">{{ membership.member }}</a></td>
+      <td>{{ membership.plan.name }}</td>
+      <td>{{ membership.start_date|date:"d M Y" }}</td>
+      <td>{{ membership.end_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ membership.status }}">{{ membership.get_status_display }}</span></td>
+      <td>৳{{ membership.fee }}</td>
+      <td>৳{{ membership.amount_paid }}</td>
+      <td>৳{{ membership.balance_due }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No memberships yet. <a href="{% url 'membership_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
