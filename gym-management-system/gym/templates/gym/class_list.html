@@ -1,0 +1,40 @@
+{% extends 'gym/base.html' %}
+{% block title %}Classes — Gym Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Classes</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search class or trainer…" value="{{ query }}">
+    <select name="day">
+      <option value="">All days</option>
+      {% for value, label in day_choices %}
+      <option value="{{ value }}" {% if selected_day == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="trainer">
+      <option value="">All trainers</option>
+      {% for trainer in trainers %}
+      <option value="{{ trainer.pk }}" {% if selected_trainer == trainer.pk|stringformat:"s" %}selected{% endif %}>{{ trainer }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'class_create' %}">+ Add Class</a>
+  </form>
+  {% if classes %}
+  <table>
+    <tr><th>Class</th><th>Trainer</th><th>Day</th><th>Time</th><th>Capacity</th><th>Booked</th><th>Spots</th></tr>
+    {% for gym_class in classes %}
+    <tr>
+      <td><a href="{{ gym_class.get_absolute_url }}">{{ gym_class.name }}</a></td>
+      <td>{{ gym_class.trainer }}</td>
+      <td>{{ gym_class.get_day_of_week_display }}</td>
+      <td>{{ gym_class.start_time|time:"H:i" }} – {{ gym_class.end_time|time:"H:i" }}</td>
+      <td>{{ gym_class.capacity }}</td>
+      <td>{{ gym_class.booked_count }}</td>
+      <td>{% if gym_class.is_full %}<span class="badge cancelled">Full</span>{% else %}{{ gym_class.spots_left }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No classes yet. <a href="{% url 'class_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
