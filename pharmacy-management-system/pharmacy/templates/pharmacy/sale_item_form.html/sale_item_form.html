@@ -1,0 +1,14 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}{{ title }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  <p class="meta">Expired medicines and medicines with no stock in hand are never sold. Selling more than the available stock is blocked.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Add to Sale</button>
+    <a class="btn secondary" href="{{ sale.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
