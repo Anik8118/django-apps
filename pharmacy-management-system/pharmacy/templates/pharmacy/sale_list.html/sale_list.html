@@ -1,0 +1,40 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Sales — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Sales</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search customer name…" value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="method">
+      <option value="">All payment methods</option>
+      {% for value, label in method_choices %}
+      <option value="{{ value }}" {% if method_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'sale_create' %}">+ New Sale</a>
+  </form>
+  {% if sales %}
+  <table>
+    <tr><th>Sale</th><th>Customer</th><th>Date</th><th>Method</th><th>Status</th><th>Items</th><th>Total</th></tr>
+    {% for sale in sales %}
+    <tr>
+      <td><a href="{{ sale.get_absolute_url }}">Sale #{{ sale.pk }}</a></td>
+      <td>{% if sale.customer %}<a href="{{ sale.customer.get_absolute_url }}">{{ sale.customer }}</a>{% else %}Walk-in{% endif %}</td>
+      <td>{{ sale.sale_date|date:"d M Y" }}</td>
+      <td>{{ sale.get_payment_method_display }}</td>
+      <td><span class="badge {{ sale.status }}">{{ sale.get_status_display }}</span></td>
+      <td>{{ sale.total_items }}</td>
+      <td>৳{{ sale.total_amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No sales yet. <a href="{% url 'sale_create' %}">Record one</a>.</p>{% endif %}
+</div>
+{% endblock %}
