@@ -1,0 +1,48 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}{{ medicine.name }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ medicine.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Generic Name</th><td>{{ medicine.generic_name }}</td></tr>
+    <tr><th>Category</th><td>{{ medicine.category.name }}</td></tr>
+    <tr><th>Supplier</th><td>{% if medicine.supplier %}<a href="{{ medicine.supplier.get_absolute_url }}">{{ medicine.supplier }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Manufacturer</th><td>{{ medicine.manufacturer|default:"—" }}</td></tr>
+    <tr><th>Price</th><td>৳{{ medicine.price }} per unit</td></tr>
+    <tr><th>Stock</th><td>{{ medicine.stock_quantity }} units (warn at {{ medicine.low_stock_threshold }})</td></tr>
+    <tr><th>Expiry Date</th><td>{{ medicine.expiry_date|date:"d M Y" }} ({{ medicine.days_to_expiry }} days)</td></tr>
+    <tr><th>Status</th><td>
+      {% if medicine.is_expired %}<span class="badge expired">Expired — do not sell</span>
+      {% elif medicine.is_out_of_stock %}<span class="badge out">Out of stock</span>
+      {% elif medicine.is_low_stock %}<span class="badge low">Low stock</span>
+      {% elif medicine.is_expiring_soon %}<span class="badge soon">Expiring soon</span>
+      {% else %}<span class="badge ok">In stock</span>{% endif %}
+    </td></tr>
+    <tr><th>Stock Value</th><td>৳{{ medicine.stock_value }}</td></tr>
+    <tr><th>Total Sold</th><td>{{ medicine.total_sold }} units</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'medicine_update' medicine.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'medicine_delete' medicine.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'medicine_list' %}">Back to Medicines</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Recent Sales of this Medicine</h2>
+  {% if sales %}
+  <table>
+    <tr><th>Sale</th><th>Customer</th><th>Date</th><th>Quantity</th><th>Unit Price</th><th>Total</th></tr>
+    {% for item in sales %}
+    <tr>
+      <td><a href="{{ item.sale.get_absolute_url }}">Sale #{{ item.sale.pk }}</a></td>
+      <td>{% if item.sale.customer %}{{ item.sale.customer }}{% else %}Walk-in{% endif %}</td>
+      <td>{{ item.sale.sale_date|date:"d M Y" }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>৳{{ item.unit_price }}</td>
+      <td>৳{{ item.line_total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No sales of this medicine yet.</p>{% endif %}
+</div>
+{% endblock %}
