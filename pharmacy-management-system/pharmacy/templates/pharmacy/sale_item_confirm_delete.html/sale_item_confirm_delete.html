@@ -1,0 +1,13 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Remove Item — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Remove {{ item.quantity }} x "{{ item.medicine.name }}" from Sale #{{ sale.pk }}?</h2>
+  <p>The {{ item.quantity }} unit(s) will be returned to stock.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, remove</button>
+    <a class="btn secondary" href="{{ sale.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
