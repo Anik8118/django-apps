@@ -1,0 +1,26 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Suppliers — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Suppliers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, contact or phone…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'supplier_create' %}">+ Add Supplier</a>
+  </form>
+  {% if suppliers %}
+  <table>
+    <tr><th>Supplier</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Medicines</th></tr>
+    {% for supplier in suppliers %}
+    <tr>
+      <td><a href="{{ supplier.get_absolute_url }}">{{ supplier.name }}</a></td>
+      <td>{{ supplier.contact_person|default:"—" }}</td>
+      <td>{{ supplier.phone }}</td>
+      <td>{{ supplier.email|default:"—" }}</td>
+      <td>{{ supplier.medicine_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No suppliers yet. <a href="{% url 'supplier_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
