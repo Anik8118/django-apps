@@ -1,0 +1,40 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Sale #{{ sale.pk }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Sale #{{ sale.pk }}</h2>
+  <table class="detail-table">
+    <tr><th>Customer</th><td>{% if sale.customer %}<a href="{{ sale.customer.get_absolute_url }}">{{ sale.customer }}</a>{% else %}Walk-in{% endif %}</td></tr>
+    <tr><th>Date</th><td>{{ sale.sale_date|date:"d M Y" }}</td></tr>
+    <tr><th>Payment Method</th><td>{{ sale.get_payment_method_display }}</td></tr>
+    <tr><th>Status</th><td><span class="badge {{ sale.status }}">{{ sale.get_status_display }}</span></td></tr>
+  </table>
+  <div class="actions">
+    {% if sale.status == 'completed' %}
+    <a class="btn" href="{% url 'sale_item_create' sale.pk %}">+ Add Medicine</a>
+    <form method="post" action="{% url 'sale_cancel' sale.pk %}">{% csrf_token %}<button class="btn danger" type="submit">Cancel Sale (restore stock)</button></form>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'sale_update' sale.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'sale_delete' sale.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'sale_list' %}">Back to Sales</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Medicines Sold</h2>
+  {% if items %}
+  <table>
+    <tr><th>Medicine</th><th>Quantity</th><th>Unit Price</th><th>Line Total</th><th></th></tr>
+    {% for item in items %}
+    <tr>
+      <td><a href="{{ item.medicine.get_absolute_url }}">{{ item.medicine.name }}</a></td>
+      <td>{{ item.quantity }}</td>
+      <td>৳{{ item.unit_price }}</td>
+      <td>৳{{ item.line_total }}</td>
+      <td>{% if sale.status == 'completed' %}<a href="{% url 'sale_item_delete' sale.pk item.pk %}">Remove</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row"><td colspan="3">Total</td><td>৳{{ sale.total_amount }}</td><td></td></tr>
+  </table>
+  {% else %}<p>No medicines on this sale yet. {% if sale.status == 'completed' %}<a href="{% url 'sale_item_create' sale.pk %}">Add one</a>.{% endif %}</p>{% endif %}
+</div>
+{% endblock %}
