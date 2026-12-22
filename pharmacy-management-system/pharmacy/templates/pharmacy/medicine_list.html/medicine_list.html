@@ -1,0 +1,48 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Medicines — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Medicines</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, generic name or manufacturer…" value="{{ query }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for category in categories %}
+      <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="stock">
+      <option value="">All stock statuses</option>
+      <option value="in_stock" {% if stock_filter == "in_stock" %}selected{% endif %}>In stock</option>
+      <option value="low_stock" {% if stock_filter == "low_stock" %}selected{% endif %}>Low stock</option>
+      <option value="out_of_stock" {% if stock_filter == "out_of_stock" %}selected{% endif %}>Out of stock</option>
+      <option value="expiring_soon" {% if stock_filter == "expiring_soon" %}selected{% endif %}>Expiring soon</option>
+      <option value="expired" {% if stock_filter == "expired" %}selected{% endif %}>Expired</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'medicine_create' %}">+ Add Medicine</a>
+  </form>
+  {% if medicines %}
+  <table>
+    <tr><th>Medicine</th><th>Generic Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th></tr>
+    {% for medicine in medicines %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.generic_name }}</td>
+      <td>{{ medicine.category.name }}</td>
+      <td>৳{{ medicine.price }}</td>
+      <td>{{ medicine.stock_quantity }}</td>
+      <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+      <td>
+        {% if medicine.is_expired %}<span class="badge expired">Expired</span>
+        {% elif medicine.is_out_of_stock %}<span class="badge out">Out of stock</span>
+        {% elif medicine.is_low_stock %}<span class="badge low">Low stock</span>
+        {% elif medicine.is_expiring_soon %}<span class="badge soon">Expiring soon</span>
+        {% else %}<span class="badge ok">In stock</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No medicines found. <a href="{% url 'medicine_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
