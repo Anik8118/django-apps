@@ -1,0 +1,36 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}{{ supplier }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ supplier }}</h2>
+  <table class="detail-table">
+    <tr><th>Contact Person</th><td>{{ supplier.contact_person|default:"—" }}</td></tr>
+    <tr><th>Phone</th><td>{{ supplier.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ supplier.email|default:"—" }}</td></tr>
+    <tr><th>Address</th><td>{{ supplier.address|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Medicines Supplied</th><td>{{ supplier.medicine_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'supplier_update' supplier.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'supplier_delete' supplier.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'supplier_list' %}">Back to Suppliers</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Medicines from this Supplier</h2>
+  {% if medicines %}
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th></tr>
+    {% for medicine in medicines %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.category.name }}</td>
+      <td>৳{{ medicine.price }}</td>
+      <td>{{ medicine.stock_quantity }}</td>
+      <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No medicines from this supplier yet.</p>{% endif %}
+</div>
+{% endblock %}
