@@ -1,0 +1,101 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Dashboard — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Pharmacy at a Glance</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_medicines }}</strong>Total Medicines</div>
+    <div class="stat warn"><strong>{{ low_stock_count }}</strong>Low Stock</div>
+    <div class="stat warn"><strong>{{ out_of_stock_count }}</strong>Out of Stock</div>
+    <div class="stat warn"><strong>{{ expiring_soon_count }}</strong>Expiring Soon (30 days)</div>
+    <div class="stat warn"><strong>{{ expired_count }}</strong>Expired</div>
+    <div class="stat"><strong>{{ todays_sales_count }}</strong>Sales Today</div>
+    <div class="stat good"><strong>৳{{ todays_revenue }}</strong>Revenue Today</div>
+    <div class="stat good"><strong>৳{{ total_revenue }}</strong>Total Revenue</div>
+  </div>
+</div>
+{% if low_stock_medicines %}
+<div class="card">
+  <h2>⚠️ Low Stock Medicines</h2>
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Threshold</th></tr>
+    {% for medicine in low_stock_medicines %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.category.name }}</td>
+      <td><span class="badge low">{{ medicine.stock_quantity }} left</span></td>
+      <td>{{ medicine.low_stock_threshold }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if expiring_soon %}
+<div class="card">
+  <h2>⏰ Medicines Expiring Soon (next 30 days)</h2>
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th>Expiry Date</th><th>Days Left</th><th>Stock</th></tr>
+    {% for medicine in expiring_soon %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.category.name }}</td>
+      <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+      <td><span class="badge soon">{{ medicine.days_to_expiry }} days</span></td>
+      <td>{{ medicine.stock_quantity }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if expired_medicines %}
+<div class="card">
+  <h2>⛔ Expired Medicines — do not sell</h2>
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th>Expired On</th><th>Stock</th></tr>
+    {% for medicine in expired_medicines %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.category.name }}</td>
+      <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+      <td>{{ medicine.stock_quantity }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Recent Sales</h2>
+  {% if recent_sales %}
+  <table>
+    <tr><th>Sale</th><th>Customer</th><th>Date</th><th>Method</th><th>Status</th><th>Total</th></tr>
+    {% for sale in recent_sales %}
+    <tr>
+      <td><a href="{{ sale.get_absolute_url }}">Sale #{{ sale.pk }}</a></td>
+      <td>{% if sale.customer %}{{ sale.customer }}{% else %}Walk-in{% endif %}</td>
+      <td>{{ sale.sale_date|date:"d M Y" }}</td>
+      <td>{{ sale.get_payment_method_display }}</td>
+      <td><span class="badge {{ sale.status }}">{{ sale.get_status_display }}</span></td>
+      <td>৳{{ sale.total_amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No sales yet. <a href="{% url 'sale_create' %}">Record one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recently Added Medicines</h2>
+  {% if recent_medicines %}
+  <table>
+    <tr><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th></tr>
+    {% for medicine in recent_medicines %}
+    <tr>
+      <td><a href="{{ medicine.get_absolute_url }}">{{ medicine.name }}</a></td>
+      <td>{{ medicine.category.name }}</td>
+      <td>৳{{ medicine.price }}</td>
+      <td>{{ medicine.stock_quantity }}</td>
+      <td>{{ medicine.expiry_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No medicines yet. <a href="{% url 'medicine_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
