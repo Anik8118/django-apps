@@ -1,0 +1,26 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Customers — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone…" value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+    <a class="btn" href="{% url 'customer_create' %}">+ Add Customer</a>
+  </form>
+  {% if customers %}
+  <table>
+    <tr><th>Customer</th><th>Phone</th><th>Email</th><th>Purchases</th><th>Total Spent</th></tr>
+    {% for customer in customers %}
+    <tr>
+      <td><a href="{{ customer.get_absolute_url }}">{{ customer }}</a></td>
+      <td>{{ customer.phone }}</td>
+      <td>{{ customer.email|default:"—" }}</td>
+      <td>{{ customer.purchase_count }}</td>
+      <td>৳{{ customer.total_spent }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers yet. <a href="{% url 'customer_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
