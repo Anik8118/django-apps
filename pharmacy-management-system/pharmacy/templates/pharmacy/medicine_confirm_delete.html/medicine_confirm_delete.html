@@ -1,0 +1,13 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Delete {{ medicine.name }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ medicine.name }}"?</h2>
+  <p>Are you sure you want to delete the medicine "{{ medicine.name }}" ({{ medicine.generic_name }})? This cannot be undone. A medicine that appears on sales cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ medicine.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
