@@ -1,0 +1,37 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}{{ customer }} — Pharmacy Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ customer }}</h2>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ customer.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ customer.email|default:"—" }}</td></tr>
+    <tr><th>Address</th><td>{{ customer.address|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Purchases</th><td>{{ customer.purchase_count }}</td></tr>
+    <tr><th>Total Spent</th><td>৳{{ customer.total_spent }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'customer_update' customer.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'customer_delete' customer.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'customer_list' %}">Back to Customers</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Purchase History</h2>
+  {% if sales %}
+  <table>
+    <tr><th>Sale</th><th>Date</th><th>Method</th><th>Status</th><th>Items</th><th>Total</th></tr>
+    {% for sale in sales %}
+    <tr>
+      <td><a href="{{ sale.get_absolute_url }}">Sale #{{ sale.pk }}</a></td>
+      <td>{{ sale.sale_date|date:"d M Y" }}</td>
+      <td>{{ sale.get_payment_method_display }}</td>
+      <td><span class="badge {{ sale.status }}">{{ sale.get_status_display }}</span></td>
+      <td>{{ sale.total_items }}</td>
+      <td>৳{{ sale.total_amount }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No purchases yet.</p>{% endif %}
+</div>
+{% endblock %}
