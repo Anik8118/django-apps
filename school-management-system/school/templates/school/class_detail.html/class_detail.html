@@ -1,0 +1,66 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ school_class }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ school_class }}</h2>
+  <table class="detail-table">
+    <tr><th>Class</th><td>{{ school_class.name }}</td></tr>
+    <tr><th>Section</th><td>{{ school_class.section }}</td></tr>
+    <tr><th>Room</th><td>{{ school_class.room_number|default:"—" }}</td></tr>
+    <tr><th>Students</th><td>{{ school_class.student_count }}</td></tr>
+    <tr><th>Teachers</th><td>{{ school_class.teacher_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'class_update' school_class.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'class_delete' school_class.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'class_list' %}">Back to Classes</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Students ({{ students|length }})</h2>
+  {% if students %}
+  <table>
+    <tr><th>Student</th><th>Admission No.</th><th>Guardian</th><th>Guardian Phone</th></tr>
+    {% for student in students %}
+    <tr>
+      <td><a href="{{ student.get_absolute_url }}">{{ student }}</a></td>
+      <td>{{ student.admission_number }}</td>
+      <td>{{ student.guardian_name }}</td>
+      <td>{{ student.guardian_phone }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No students in this class yet. <a href="{% url 'student_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Teachers</h2>
+  {% if teachers %}
+  <table>
+    <tr><th>Teacher</th><th>Subject</th><th>Qualification</th></tr>
+    {% for teacher in teachers %}
+    <tr>
+      <td><a href="{{ teacher.get_absolute_url }}">{{ teacher }}</a></td>
+      <td>{{ teacher.subject.name|default:"—" }}</td>
+      <td>{{ teacher.qualification }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No teachers assigned to this class yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Exams</h2>
+  {% if exams %}
+  <table>
+    <tr><th>Exam</th><th>Subject</th><th>Date</th><th>Total Marks</th></tr>
+    {% for exam in exams %}
+    <tr>
+      <td><a href="{{ exam.get_absolute_url }}">{{ exam.name }}</a></td>
+      <td>{{ exam.subject.name }}</td>
+      <td>{{ exam.exam_date|date:"d M Y" }}</td>
+      <td>{{ exam.total_marks }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No exams for this class yet.</p>{% endif %}
+</div>
+{% endblock %}
