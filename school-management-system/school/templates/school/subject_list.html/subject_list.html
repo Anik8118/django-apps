@@ -1,0 +1,28 @@
+{% extends 'school/base.html' %}
+{% block title %}Subjects — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Subjects</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name or code…" value="{{ query }}">
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'subject_create' %}">+ Add Subject</a>
+  </form>
+  {% if subjects %}
+  <table>
+    <tr><th>Subject</th><th>Code</th><th>Teachers</th><th>Actions</th></tr>
+    {% for subject in subjects %}
+    <tr>
+      <td>{{ subject.name }}</td>
+      <td>{{ subject.code }}</td>
+      <td>{{ subject.teacher_count }}</td>
+      <td>
+        <a href="{% url 'subject_update' subject.pk %}">Edit</a> |
+        <a href="{% url 'subject_delete' subject.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No subjects found. <a href="{% url 'subject_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
