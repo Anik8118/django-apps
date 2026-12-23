@@ -1,0 +1,13 @@
+{% extends 'school/base.html' %}
+{% block title %}Delete Attendance — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete this attendance record?</h2>
+  <p>Are you sure you want to delete the attendance record for "{{ record.student }}" on {{ record.date|date:"d M Y" }} ({{ record.get_status_display }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'attendance_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
