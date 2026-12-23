@@ -1,0 +1,33 @@
+{% extends 'school/base.html' %}
+{% block title %}Students — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Students</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, admission no. or guardian…" value="{{ query }}">
+    <select name="class">
+      <option value="">All classes</option>
+      {% for school_class in classes %}
+      <option value="{{ school_class.pk }}" {% if selected_class == school_class.pk|stringformat:"s" %}selected{% endif %}>{{ school_class }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'student_create' %}">+ Add Student</a>
+  </form>
+  {% if students %}
+  <table>
+    <tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Guardian</th><th>Guardian Phone</th><th>Admission Date</th></tr>
+    {% for student in students %}
+    <tr>
+      <td><a href="{{ student.get_absolute_url }}">{{ student }}</a></td>
+      <td>{{ student.admission_number }}</td>
+      <td>{{ student.school_class }}</td>
+      <td>{{ student.guardian_name }}</td>
+      <td>{{ student.guardian_phone }}</td>
+      <td>{{ student.admission_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No students found. <a href="{% url 'student_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
