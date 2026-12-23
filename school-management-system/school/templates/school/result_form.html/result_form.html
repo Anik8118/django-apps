@@ -1,0 +1,14 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ title }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  <p class="meta">Exam: {{ exam.name }} — {{ exam.subject.name }} ({{ exam.school_class }}), total marks {{ exam.total_marks }}. Marks must be between 0 and {{ exam.total_marks }}; the grade is calculated automatically.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{{ exam.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
