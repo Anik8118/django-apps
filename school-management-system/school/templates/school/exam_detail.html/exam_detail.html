@@ -1,0 +1,40 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ exam.name }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ exam.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Exam</th><td>{{ exam.name }}</td></tr>
+    <tr><th>Subject</th><td>{{ exam.subject.name }}</td></tr>
+    <tr><th>Class</th><td><a href="{{ exam.school_class.get_absolute_url }}">{{ exam.school_class }}</a></td></tr>
+    <tr><th>Date</th><td>{{ exam.exam_date|date:"d M Y" }}</td></tr>
+    <tr><th>Total Marks</th><td>{{ exam.total_marks }}</td></tr>
+    <tr><th>Results Entered</th><td>{{ exam.result_count }}</td></tr>
+    <tr><th>Average Marks</th><td>{{ exam.average_marks|default:"—" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'exam_update' exam.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'exam_delete' exam.pk %}">Delete</a>
+    <a class="btn" href="{% url 'result_create' exam.pk %}">+ Add Result</a>
+    <a class="btn secondary" href="{% url 'exam_list' %}">Back to Exams</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Results</h2>
+  {% if results %}
+  <table>
+    <tr><th>Student</th><th>Marks</th><th>Percentage</th><th>Grade</th><th>Result</th><th>Actions</th></tr>
+    {% for result in results %}
+    <tr>
+      <td><a href="{{ result.student.get_absolute_url }}">{{ result.student }}</a></td>
+      <td>{{ result.marks_obtained }} / {{ exam.total_marks }}</td>
+      <td>{{ result.percentage }}%</td>
+      <td><span class="badge {% if result.grade == 'F' %}fail{% elif result.grade == 'A+' or result.grade == 'A' %}ok{% else %}warn{% endif %}">{{ result.grade }}</span></td>
+      <td>{% if result.passed %}Pass{% else %}Fail{% endif %}</td>
+      <td><a href="{% url 'result_delete' exam.pk result.pk %}">Delete</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No results yet. <a href="{% url 'result_create' exam.pk %}">Add the first result</a>.</p>{% endif %}
+</div>
+{% endblock %}
