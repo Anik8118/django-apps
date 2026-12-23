@@ -1,0 +1,13 @@
+{% extends 'school/base.html' %}
+{% block title %}Delete {{ school_class }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ school_class }}"?</h2>
+  <p>Are you sure you want to delete the class "{{ school_class }}"? This cannot be undone. A class with students or exams cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ school_class.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
