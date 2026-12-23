@@ -1,0 +1,13 @@
+{% extends 'school/base.html' %}
+{% block title %}Delete {{ subject.name }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete "{{ subject.name }}"?</h2>
+  <p>Are you sure you want to delete the subject "{{ subject.name }}" ({{ subject.code }})? This cannot be undone. A subject used by teachers or exams cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'subject_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
