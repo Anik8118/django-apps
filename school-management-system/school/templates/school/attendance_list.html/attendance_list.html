@@ -1,0 +1,43 @@
+{% extends 'school/base.html' %}
+{% block title %}Attendance — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Attendance</h2>
+  <form method="get" class="search-bar">
+    <input type="date" name="date" value="{{ date_filter }}" placeholder="Date">
+    <select name="class">
+      <option value="">All classes</option>
+      {% for school_class in classes %}
+      <option value="{{ school_class.pk }}" {% if selected_class == school_class.pk|stringformat:"s" %}selected{% endif %}>{{ school_class }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'attendance_list' %}?date={{ today }}">Today</a>
+    <a class="btn" href="{% url 'attendance_create' %}">+ Mark Attendance</a>
+  </form>
+  {% if records %}
+  <table>
+    <tr><th>Student</th><th>Class</th><th>Date</th><th>Status</th><th>Remarks</th><th>Actions</th></tr>
+    {% for record in records %}
+    <tr>
+      <td><a href="{{ record.student.get_absolute_url }}">{{ record.student }}</a></td>
+      <td>{{ record.student.school_class }}</td>
+      <td>{{ record.date|date:"d M Y" }}</td>
+      <td><span class="badge {{ record.status }}">{{ record.get_status_display }}</span></td>
+      <td>{{ record.remarks|default:"—" }}</td>
+      <td>
+        <a href="{% url 'attendance_update' record.pk %}">Edit</a> |
+        <a href="{% url 'attendance_delete' record.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No attendance records found. <a href="{% url 'attendance_create' %}">Mark attendance</a>.</p>{% endif %}
+</div>
+{% endblock %}
