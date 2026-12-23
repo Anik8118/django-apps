@@ -1,0 +1,32 @@
+{% extends 'school/base.html' %}
+{% block title %}Teachers — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Teachers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, qualification, phone or email…" value="{{ query }}">
+    <select name="subject">
+      <option value="">All subjects</option>
+      {% for subject in subjects %}
+      <option value="{{ subject.pk }}" {% if selected_subject == subject.pk|stringformat:"s" %}selected{% endif %}>{{ subject.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'teacher_create' %}">+ Add Teacher</a>
+  </form>
+  {% if teachers %}
+  <table>
+    <tr><th>Teacher</th><th>Subject</th><th>Qualification</th><th>Phone</th><th>Joining Date</th></tr>
+    {% for teacher in teachers %}
+    <tr>
+      <td><a href="{{ teacher.get_absolute_url }}">{{ teacher }}</a></td>
+      <td>{{ teacher.subject.name|default:"—" }}</td>
+      <td>{{ teacher.qualification }}</td>
+      <td>{{ teacher.phone }}</td>
+      <td>{{ teacher.joining_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No teachers found. <a href="{% url 'teacher_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
