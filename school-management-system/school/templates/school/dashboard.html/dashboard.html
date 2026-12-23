@@ -1,0 +1,94 @@
+{% extends 'school/base.html' %}
+{% block title %}Dashboard — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>School at a Glance</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_students }}</strong>Total Students</div>
+    <div class="stat"><strong>{{ total_teachers }}</strong>Total Teachers</div>
+    <div class="stat"><strong>{{ total_classes }}</strong>Total Classes</div>
+    <div class="stat"><strong>{{ total_subjects }}</strong>Total Subjects</div>
+    <div class="stat good"><strong>{{ present_today }}</strong>Present Today</div>
+    <div class="stat"><strong>{{ late_today }}</strong>Late Today</div>
+    <div class="stat warn"><strong>{{ absent_today }}</strong>Absent Today</div>
+    <div class="stat"><strong>{{ attendance_today }}</strong>Attendance Marked Today</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Fee Collection Summary</h2>
+  <div class="stats">
+    <div class="stat"><strong>৳{{ total_fees_charged }}</strong>Total Fees Charged</div>
+    <div class="stat good"><strong>৳{{ total_fees_collected }}</strong>Total Collected</div>
+    <div class="stat warn"><strong>৳{{ total_fees_due }}</strong>Still Due</div>
+    <div class="stat good"><strong>৳{{ monthly_collected }}</strong>Collected This Month</div>
+    <div class="stat warn"><strong>{{ overdue_count }}</strong>Overdue Fees</div>
+  </div>
+</div>
+{% if overdue_fees %}
+<div class="card">
+  <h2>⚠️ Overdue Fees</h2>
+  <table>
+    <tr><th>Student</th><th>Fee Type</th><th>Amount</th><th>Paid</th><th>Balance Due</th><th>Due Date</th></tr>
+    {% for fee in overdue_fees %}
+    <tr>
+      <td><a href="{{ fee.student.get_absolute_url }}">{{ fee.student }}</a></td>
+      <td>{{ fee.get_fee_type_display }}</td>
+      <td>৳{{ fee.amount }}</td>
+      <td>৳{{ fee.amount_paid }}</td>
+      <td><span class="badge due">৳{{ fee.balance_due }}</span></td>
+      <td>{{ fee.due_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Upcoming Exams</h2>
+  {% if upcoming_exams %}
+  <table>
+    <tr><th>Exam</th><th>Subject</th><th>Class</th><th>Date</th><th>Total Marks</th></tr>
+    {% for exam in upcoming_exams %}
+    <tr>
+      <td><a href="{{ exam.get_absolute_url }}">{{ exam.name }}</a></td>
+      <td>{{ exam.subject.name }}</td>
+      <td>{{ exam.school_class }}</td>
+      <td>{{ exam.exam_date|date:"d M Y" }}</td>
+      <td>{{ exam.total_marks }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming exams. <a href="{% url 'exam_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recently Added Students</h2>
+  {% if recent_students %}
+  <table>
+    <tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Admission Date</th></tr>
+    {% for student in recent_students %}
+    <tr>
+      <td><a href="{{ student.get_absolute_url }}">{{ student }}</a></td>
+      <td>{{ student.admission_number }}</td>
+      <td>{{ student.school_class }}</td>
+      <td>{{ student.admission_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No students yet. <a href="{% url 'student_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Results</h2>
+  {% if recent_results %}
+  <table>
+    <tr><th>Student</th><th>Exam</th><th>Marks</th><th>Grade</th></tr>
+    {% for result in recent_results %}
+    <tr>
+      <td><a href="{{ result.student.get_absolute_url }}">{{ result.student }}</a></td>
+      <td><a href="{{ result.exam.get_absolute_url }}">{{ result.exam.name }}</a></td>
+      <td>{{ result.marks_obtained }} / {{ result.exam.total_marks }}</td>
+      <td><span class="badge {% if result.grade == 'F' %}fail{% elif result.grade == 'A+' or result.grade == 'A' %}ok{% else %}warn{% endif %}">{{ result.grade }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No results yet.</p>{% endif %}
+</div>
+{% endblock %}
