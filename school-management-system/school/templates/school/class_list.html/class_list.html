@@ -1,0 +1,26 @@
+{% extends 'school/base.html' %}
+{% block title %}Classes — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Classes</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, section or room…" value="{{ query }}">
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'class_create' %}">+ Add Class</a>
+  </form>
+  {% if classes %}
+  <table>
+    <tr><th>Class</th><th>Section</th><th>Room</th><th>Students</th><th>Teachers</th></tr>
+    {% for school_class in classes %}
+    <tr>
+      <td><a href="{{ school_class.get_absolute_url }}">{{ school_class.name }}</a></td>
+      <td>{{ school_class.section }}</td>
+      <td>{{ school_class.room_number|default:"—" }}</td>
+      <td>{{ school_class.student_count }}</td>
+      <td>{{ school_class.teacher_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No classes found. <a href="{% url 'class_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
