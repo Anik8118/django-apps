@@ -1,0 +1,36 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ teacher }} — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ teacher }}</h2>
+  <table class="detail-table">
+    <tr><th>Name</th><td>{{ teacher.first_name }} {{ teacher.last_name }}</td></tr>
+    <tr><th>Subject</th><td>{{ teacher.subject.name|default:"—" }}</td></tr>
+    <tr><th>Qualification</th><td>{{ teacher.qualification }}</td></tr>
+    <tr><th>Phone</th><td>{{ teacher.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ teacher.email|default:"—" }}</td></tr>
+    <tr><th>Joining Date</th><td>{{ teacher.joining_date|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'teacher_list' %}">Back to Teachers</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Classes Taught</h2>
+  {% if classes %}
+  <table>
+    <tr><th>Class</th><th>Section</th><th>Room</th><th>Students</th></tr>
+    {% for school_class in classes %}
+    <tr>
+      <td><a href="{{ school_class.get_absolute_url }}">{{ school_class.name }}</a></td>
+      <td>{{ school_class.section }}</td>
+      <td>{{ school_class.room_number|default:"—" }}</td>
+      <td>{{ school_class.student_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>This teacher is not assigned to any class yet.</p>{% endif %}
+</div>
+{% endblock %}
