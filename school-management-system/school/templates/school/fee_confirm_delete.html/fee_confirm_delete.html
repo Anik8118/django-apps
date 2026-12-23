@@ -1,0 +1,13 @@
+{% extends 'school/base.html' %}
+{% block title %}Delete Fee — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete this fee?</h2>
+  <p>Are you sure you want to delete the {{ fee.get_fee_type_display }} fee for "{{ fee.student }}" (৳{{ fee.amount }}, paid ৳{{ fee.amount_paid }})? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'fee_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
