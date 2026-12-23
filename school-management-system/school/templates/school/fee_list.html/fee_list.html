@@ -1,0 +1,49 @@
+{% extends 'school/base.html' %}
+{% block title %}Fees — School Management{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Fees</h2>
+  <div class="stats">
+    <div class="stat"><strong>৳{{ total_charged }}</strong>Total Charged</div>
+    <div class="stat good"><strong>৳{{ total_collected }}</strong>Total Collected</div>
+    <div class="stat warn"><strong>৳{{ total_due }}</strong>Still Due</div>
+  </div>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search student name or admission no.…" value="{{ query }}">
+    <select name="type">
+      <option value="">All fee types</option>
+      {% for value, label in fee_type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      <option value="paid" {% if status_filter == "paid" %}selected{% endif %}>Paid</option>
+      <option value="partial" {% if status_filter == "partial" %}selected{% endif %}>Partially Paid</option>
+      <option value="due" {% if status_filter == "due" %}selected{% endif %}>Due</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'fee_create' %}">+ Add Fee</a>
+  </form>
+  {% if fees %}
+  <table>
+    <tr><th>Student</th><th>Fee Type</th><th>Amount</th><th>Paid</th><th>Balance Due</th><th>Status</th><th>Due Date</th><th>Actions</th></tr>
+    {% for fee in fees %}
+    <tr>
+      <td><a href="{{ fee.student.get_absolute_url }}">{{ fee.student }}</a></td>
+      <td>{{ fee.get_fee_type_display }}</td>
+      <td>৳{{ fee.amount }}</td>
+      <td>৳{{ fee.amount_paid }}</td>
+      <td>৳{{ fee.balance_due }}</td>
+      <td><span class="badge {{ fee.status }}">{{ fee.status_display }}</span>{% if fee.is_overdue %} <span class="badge due">Overdue</span>{% endif %}</td>
+      <td>{{ fee.due_date|date:"d M Y" }}</td>
+      <td>
+        <a href="{% url 'fee_update' fee.pk %}">Edit</a> |
+        <a href="{% url 'fee_delete' fee.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No fees found. <a href="{% url 'fee_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
