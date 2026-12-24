@@ -1,0 +1,42 @@
+{% extends 'bus/base.html' %}
+{% block title %}{{ trip }} — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ trip.route }}</h2>
+  <table class="detail-table">
+    <tr><th>Route</th><td><a href="{{ trip.route.get_absolute_url }}">{{ trip.route }}</a></td></tr>
+    <tr><th>Bus</th><td><a href="{{ trip.bus.get_absolute_url }}">{{ trip.bus }}</a></td></tr>
+    <tr><th>Departure</th><td>{{ trip.departure_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Arrival</th><td>{{ trip.arrival_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Status</th><td><span class="badge {{ trip.status }}">{{ trip.get_status_display }}</span></td></tr>
+    <tr><th>Fare (per seat)</th><td>৳{{ trip.route.fare }}</td></tr>
+    <tr><th>Seats Booked</th><td>{{ trip.seats_booked }} / {{ trip.bus.total_seats }}</td></tr>
+    <tr><th>Seats Left</th><td>{% if trip.is_full %}<span class="badge fail">Full</span>{% else %}{{ trip.available_seats }}{% endif %}</td></tr>
+    <tr><th>Revenue (Paid)</th><td>৳{{ trip.total_revenue }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if trip.is_bookable %}<a class="btn" href="{% url 'booking_create' %}?trip={{ trip.pk }}">Book a Ticket</a>{% endif %}
+    <a class="btn" href="{% url 'trip_update' trip.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'trip_delete' trip.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'trip_list' %}">Back to Trips</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Bookings on This Trip</h2>
+  {% if bookings %}
+  <table>
+    <tr><th>Seat</th><th>Passenger</th><th>Phone</th><th>Fare</th><th>Booking</th><th>Payment</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td>{{ booking.seat_number }}</td>
+      <td><a href="{{ booking.get_absolute_url }}">{{ booking.passenger_name }}</a></td>
+      <td>{{ booking.passenger_phone }}</td>
+      <td>৳{{ booking.fare }}</td>
+      <td><span class="badge {{ booking.booking_status }}">{{ booking.get_booking_status_display }}</span></td>
+      <td><span class="badge {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings yet. {% if trip.is_bookable %}<a href="{% url 'booking_create' %}?trip={{ trip.pk }}">Book the first ticket</a>.{% endif %}</p>{% endif %}
+</div>
+{% endblock %}
