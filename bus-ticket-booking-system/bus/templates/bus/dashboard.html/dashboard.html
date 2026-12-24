@@ -1,0 +1,60 @@
+{% extends 'bus/base.html' %}
+{% block title %}Dashboard — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_routes }}</strong>Total Routes</div>
+    <div class="stat"><strong>{{ total_buses }}</strong>Total Buses</div>
+    <div class="stat"><strong>{{ total_trips }}</strong>Total Trips</div>
+    <div class="stat"><strong>{{ total_bookings }}</strong>Total Bookings</div>
+    <div class="stat good"><strong>{{ todays_bookings }}</strong>Bookings Today</div>
+    <div class="stat"><strong>{{ todays_confirmed }}</strong>Confirmed Today</div>
+    <div class="stat warn"><strong>{{ todays_cancelled }}</strong>Cancelled Today</div>
+    <div class="stat warn"><strong>{{ unpaid_count }}</strong>Unpaid Bookings</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Revenue</h2>
+  <div class="stats">
+    <div class="stat good"><strong>৳{{ total_revenue }}</strong>Total Revenue (Paid)</div>
+    <div class="stat good"><strong>৳{{ todays_revenue }}</strong>Revenue Today</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Upcoming Trips</h2>
+  {% if upcoming_trips %}
+  <table>
+    <tr><th>Route</th><th>Bus</th><th>Departure</th><th>Arrival</th><th>Seats Left</th><th>Fare</th></tr>
+    {% for trip in upcoming_trips %}
+    <tr>
+      <td><a href="{{ trip.get_absolute_url }}">{{ trip.route }}</a></td>
+      <td>{{ trip.bus.operator }} ({{ trip.bus.registration_number }})</td>
+      <td>{{ trip.departure_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{{ trip.arrival_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{% if trip.is_full %}<span class="badge fail">Full</span>{% else %}{{ trip.available_seats }} / {{ trip.bus.total_seats }}{% endif %}</td>
+      <td>৳{{ trip.route.fare }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming trips. <a href="{% url 'trip_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Bookings</h2>
+  {% if recent_bookings %}
+  <table>
+    <tr><th>Passenger</th><th>Route</th><th>Seat</th><th>Fare</th><th>Booking</th><th>Payment</th></tr>
+    {% for booking in recent_bookings %}
+    <tr>
+      <td><a href="{{ booking.get_absolute_url }}">{{ booking.passenger_name }}</a></td>
+      <td>{{ booking.trip.route }}</td>
+      <td>{{ booking.seat_number }}</td>
+      <td>৳{{ booking.fare }}</td>
+      <td><span class="badge {{ booking.booking_status }}">{{ booking.get_booking_status_display }}</span></td>
+      <td><span class="badge {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings yet. <a href="{% url 'booking_create' %}">Book a ticket</a>.</p>{% endif %}
+</div>
+{% endblock %}
