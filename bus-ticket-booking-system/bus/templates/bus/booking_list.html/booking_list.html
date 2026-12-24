@@ -1,0 +1,47 @@
+{% extends 'bus/base.html' %}
+{% block title %}Bookings — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Bookings</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search passenger or phone…" value="{{ query }}">
+    <select name="trip">
+      <option value="">All trips</option>
+      {% for trip in trips %}
+      <option value="{{ trip.pk }}" {% if selected_trip == trip.pk|stringformat:"s" %}selected{% endif %}>{{ trip }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All booking statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="payment">
+      <option value="">All payment statuses</option>
+      {% for value, label in payment_choices %}
+      <option value="{{ value }}" {% if payment_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'booking_create' %}">+ Book a Ticket</a>
+  </form>
+  {% if bookings %}
+  <table>
+    <tr><th>Passenger</th><th>Phone</th><th>Route</th><th>Departure</th><th>Seat</th><th>Fare</th><th>Booking</th><th>Payment</th></tr>
+    {% for booking in bookings %}
+    <tr>
+      <td><a href="{{ booking.get_absolute_url }}">{{ booking.passenger_name }}</a></td>
+      <td>{{ booking.passenger_phone }}</td>
+      <td>{{ booking.trip.route }}</td>
+      <td>{{ booking.trip.departure_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{{ booking.seat_number }}</td>
+      <td>৳{{ booking.fare }}</td>
+      <td><span class="badge {{ booking.booking_status }}">{{ booking.get_booking_status_display }}</span></td>
+      <td><span class="badge {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No bookings found. <a href="{% url 'booking_create' %}">Book a ticket</a>.</p>{% endif %}
+</div>
+{% endblock %}
