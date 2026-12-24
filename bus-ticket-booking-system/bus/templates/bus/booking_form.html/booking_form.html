@@ -1,0 +1,15 @@
+{% extends 'bus/base.html' %}
+{% block title %}{{ title }} — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  {% if trip %}<p class="meta">Trip: {{ trip }} — Fare ৳{{ trip.route.fare }} per seat, {{ trip.available_seats }} seat(s) left.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="meta">The fare is set automatically from the trip's route (৳ per seat).</p>
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'booking_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
