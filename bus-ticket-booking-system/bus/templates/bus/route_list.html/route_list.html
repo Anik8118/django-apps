@@ -1,0 +1,26 @@
+{% extends 'bus/base.html' %}
+{% block title %}Routes — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Routes</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search origin or destination…" value="{{ query }}">
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'route_create' %}">+ Add Route</a>
+  </form>
+  {% if routes %}
+  <table>
+    <tr><th>Route</th><th>Distance</th><th>Duration</th><th>Fare</th><th>Trips</th></tr>
+    {% for route in routes %}
+    <tr>
+      <td><a href="{{ route.get_absolute_url }}">{{ route }}</a></td>
+      <td>{% if route.distance_km %}{{ route.distance_km }} km{% else %}—{% endif %}</td>
+      <td>{% if route.duration_minutes %}{{ route.duration_minutes }} min{% else %}—{% endif %}</td>
+      <td>৳{{ route.fare }}</td>
+      <td>{{ route.trip_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No routes found. <a href="{% url 'route_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
