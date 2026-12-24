@@ -1,0 +1,36 @@
+{% extends 'bus/base.html' %}
+{% block title %}{{ bus }} — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ bus.operator }}</h2>
+  <table class="detail-table">
+    <tr><th>Operator</th><td>{{ bus.operator }}</td></tr>
+    <tr><th>Coach Type</th><td>{{ bus.get_coach_type_display }}</td></tr>
+    <tr><th>Registration No.</th><td>{{ bus.registration_number }}</td></tr>
+    <tr><th>Total Seats</th><td>{{ bus.total_seats }}</td></tr>
+    <tr><th>Trips</th><td>{{ bus.trip_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'bus_update' bus.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'bus_delete' bus.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'bus_list' %}">Back to Buses</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Trips by This Bus</h2>
+  {% if trips %}
+  <table>
+    <tr><th>Route</th><th>Departure</th><th>Arrival</th><th>Status</th><th>Seats Left</th></tr>
+    {% for trip in trips %}
+    <tr>
+      <td><a href="{{ trip.get_absolute_url }}">{{ trip.route }}</a></td>
+      <td>{{ trip.departure_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{{ trip.arrival_datetime|date:"d M Y, h:i A" }}</td>
+      <td><span class="badge {{ trip.status }}">{{ trip.get_status_display }}</span></td>
+      <td>{{ trip.available_seats }} / {{ trip.bus.total_seats }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No trips yet. <a href="{% url 'trip_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
