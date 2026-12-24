@@ -1,0 +1,32 @@
+{% extends 'bus/base.html' %}
+{% block title %}Buses — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Buses</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search operator or registration no.…" value="{{ query }}">
+    <select name="type">
+      <option value="">All coach types</option>
+      {% for value, label in coach_type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'bus_create' %}">+ Add Bus</a>
+  </form>
+  {% if buses %}
+  <table>
+    <tr><th>Operator</th><th>Coach Type</th><th>Registration No.</th><th>Total Seats</th><th>Trips</th></tr>
+    {% for bus in buses %}
+    <tr>
+      <td><a href="{{ bus.get_absolute_url }}">{{ bus.operator }}</a></td>
+      <td>{{ bus.get_coach_type_display }}</td>
+      <td>{{ bus.registration_number }}</td>
+      <td>{{ bus.total_seats }}</td>
+      <td>{{ bus.trip_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No buses found. <a href="{% url 'bus_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
