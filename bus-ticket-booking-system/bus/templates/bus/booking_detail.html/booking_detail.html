@@ -1,0 +1,26 @@
+{% extends 'bus/base.html' %}
+{% block title %}{{ booking }} — Bus Ticket Booking{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Ticket — {{ booking.passenger_name }}</h2>
+  <table class="detail-table">
+    <tr><th>Passenger</th><td>{{ booking.passenger_name }}</td></tr>
+    <tr><th>Phone</th><td>{{ booking.passenger_phone }}</td></tr>
+    <tr><th>Route</th><td><a href="{{ booking.trip.route.get_absolute_url }}">{{ booking.trip.route }}</a></td></tr>
+    <tr><th>Trip</th><td><a href="{{ booking.trip.get_absolute_url }}">{{ booking.trip }}</a></td></tr>
+    <tr><th>Bus</th><td><a href="{{ booking.trip.bus.get_absolute_url }}">{{ booking.trip.bus }}</a></td></tr>
+    <tr><th>Departure</th><td>{{ booking.trip.departure_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Arrival</th><td>{{ booking.trip.arrival_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Seat Number</th><td>{{ booking.seat_number }}</td></tr>
+    <tr><th>Fare</th><td>৳{{ booking.fare }}</td></tr>
+    <tr><th>Booking Status</th><td><span class="badge {{ booking.booking_status }}">{{ booking.get_booking_status_display }}</span></td></tr>
+    <tr><th>Payment Status</th><td><span class="badge {{ booking.payment_status }}">{{ booking.get_payment_status_display }}</span></td></tr>
+    <tr><th>Booked On</th><td>{{ booking.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'booking_update' booking.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'booking_delete' booking.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'booking_list' %}">Back to Bookings</a>
+  </div>
+</div>
+{% endblock %}
