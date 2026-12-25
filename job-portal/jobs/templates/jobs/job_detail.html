@@ -1,0 +1,46 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ job.title }} — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ job.title }}</h2>
+  <p class="meta">{{ job.company.name }} · {{ job.category.name }} · {{ job.location }} · Posted {{ job.posted_date|date:"d M Y" }}</p>
+  <p>
+    <span class="badge {{ job.job_type }}">{{ job.get_job_type_display }}</span>
+    {% if job.is_open %}<span class="badge ok">Open — {{ job.days_left }} day{{ job.days_left|pluralize }} left</span>{% else %}<span class="badge fail">Closed</span>{% endif %}
+  </p>
+  <table class="detail-table">
+    <tr><th>Company</th><td><a href="{{ job.company.get_absolute_url }}">{{ job.company.name }}</a> ({{ job.company.location }})</td></tr>
+    <tr><th>Category</th><td><a href="{{ job.category.get_absolute_url }}">{{ job.category.name }}</a></td></tr>
+    <tr><th>Location</th><td>{{ job.location }}</td></tr>
+    <tr><th>Salary</th><td>{{ job.salary_display }} / month</td></tr>
+    <tr><th>Job Type</th><td>{{ job.get_job_type_display }}</td></tr>
+    <tr><th>Application Deadline</th><td>{{ job.application_deadline|date:"d M Y" }}</td></tr>
+    <tr><th>Applications</th><td>{{ job.application_count }}</td></tr>
+  </table>
+  <h3>Job Description</h3>
+  <p>{{ job.description|linebreaks }}</p>
+  <div class="actions">
+    {% if job.is_open %}<a class="btn" href="{% url 'application_create' %}?job={{ job.pk }}">Apply for this Job</a>{% endif %}
+    <a class="btn secondary" href="{% url 'job_update' job.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'job_delete' job.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'job_list' %}">Back to Jobs</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Applications ({{ applications|length }})</h2>
+  {% if applications %}
+  <table>
+    <tr><th>Applicant</th><th>Email</th><th>Phone</th><th>Status</th><th>Applied</th></tr>
+    {% for application in applications %}
+    <tr>
+      <td><a href="{{ application.get_absolute_url }}">{{ application.applicant_name }}</a></td>
+      <td>{{ application.applicant_email }}</td>
+      <td>{{ application.applicant_phone }}</td>
+      <td><span class="badge {{ application.status }}">{{ application.get_status_display }}</span></td>
+      <td>{{ application.applied_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No applications yet.</p>{% endif %}
+</div>
+{% endblock %}

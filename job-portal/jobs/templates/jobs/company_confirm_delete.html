@@ -1,0 +1,13 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Delete Company — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Company</h2>
+  <p>Are you sure you want to delete the company <strong>"{{ company }}"</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, Delete</button>
+    <a class="btn secondary" href="{{ company.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Companies — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Companies</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name or location…" value="{{ query }}">
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'company_create' %}">+ Add Company</a>
+  </form>
+  {% if companies %}
+  <table>
+    <tr><th>Name</th><th>Location</th><th>Website</th><th>Jobs</th><th>Active Jobs</th></tr>
+    {% for company in companies %}
+    <tr>
+      <td><a href="{{ company.get_absolute_url }}">{{ company.name }}</a></td>
+      <td>{{ company.location }}</td>
+      <td>{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>{% else %}—{% endif %}</td>
+      <td>{{ company.job_count }}</td>
+      <td>{{ company.active_job_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No companies found. <a href="{% url 'company_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

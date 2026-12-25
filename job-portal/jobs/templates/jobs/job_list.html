@@ -1,0 +1,42 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Jobs — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Jobs</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search title, description or company…" value="{{ query }}">
+    <input type="text" name="location" placeholder="Location…" value="{{ location }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for category in categories %}
+      <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="type">
+      <option value="">All job types</option>
+      {% for value, label in job_type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'job_create' %}">+ Post a Job</a>
+  </form>
+  {% if jobs %}
+  <table>
+    <tr><th>Job</th><th>Company</th><th>Category</th><th>Type</th><th>Location</th><th>Salary</th><th>Deadline</th><th>Applications</th></tr>
+    {% for job in jobs %}
+    <tr>
+      <td><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></td>
+      <td>{{ job.company.name }}</td>
+      <td>{{ job.category.name }}</td>
+      <td><span class="badge {{ job.job_type }}">{{ job.get_job_type_display }}</span></td>
+      <td>{{ job.location }}</td>
+      <td>{{ job.salary_display }}</td>
+      <td>{{ job.application_deadline|date:"d M Y" }}</td>
+      <td>{{ job.application_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No jobs found. <a href="{% url 'job_create' %}">Post one</a>.</p>{% endif %}
+</div>
+{% endblock %}

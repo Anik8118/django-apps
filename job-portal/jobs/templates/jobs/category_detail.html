@@ -1,0 +1,31 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ category.name }} — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ category.name }}</h2>
+  {% if category.description %}<p>{{ category.description|linebreaks }}</p>{% endif %}
+  <p class="meta">{{ category.job_count }} job(s) in this category.</p>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'category_update' category.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'category_delete' category.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'category_list' %}">Back to Categories</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Jobs in {{ category.name }}</h2>
+  {% if jobs %}
+  <table>
+    <tr><th>Job</th><th>Company</th><th>Type</th><th>Location</th><th>Deadline</th></tr>
+    {% for job in jobs %}
+    <tr>
+      <td><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></td>
+      <td>{{ job.company.name }}</td>
+      <td><span class="badge {{ job.job_type }}">{{ job.get_job_type_display }}</span></td>
+      <td>{{ job.location }}</td>
+      <td>{{ job.application_deadline|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No jobs in this category yet.</p>{% endif %}
+</div>
+{% endblock %}

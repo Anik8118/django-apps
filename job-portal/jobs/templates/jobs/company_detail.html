@@ -1,0 +1,36 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ company.name }} — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ company.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Location</th><td>{{ company.location }}</td></tr>
+    <tr><th>Website</th><td>{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Jobs</th><td>{{ company.job_count }} ({{ company.active_job_count }} active)</td></tr>
+  </table>
+  {% if company.description %}<p>{{ company.description|linebreaks }}</p>{% endif %}
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'company_update' company.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'company_delete' company.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'company_list' %}">Back to Companies</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Jobs at {{ company.name }}</h2>
+  {% if jobs %}
+  <table>
+    <tr><th>Job</th><th>Category</th><th>Type</th><th>Location</th><th>Deadline</th><th>Status</th></tr>
+    {% for job in jobs %}
+    <tr>
+      <td><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></td>
+      <td>{{ job.category.name }}</td>
+      <td><span class="badge {{ job.job_type }}">{{ job.get_job_type_display }}</span></td>
+      <td>{{ job.location }}</td>
+      <td>{{ job.application_deadline|date:"d M Y" }}</td>
+      <td>{% if job.is_open %}<span class="badge ok">Open</span>{% else %}<span class="badge fail">Closed</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No jobs from this company yet.</p>{% endif %}
+</div>
+{% endblock %}

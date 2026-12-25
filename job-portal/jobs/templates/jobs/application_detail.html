@@ -1,0 +1,32 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ application.applicant_name }} — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ application.applicant_name }}</h2>
+  <p class="meta">Applied for <a href="{{ application.job.get_absolute_url }}">{{ application.job.title }}</a> at {{ application.job.company.name }} on {{ application.applied_at|date:"d M Y, h:i A" }}</p>
+  <p><span class="badge {{ application.status }}">{{ application.get_status_display }}</span></p>
+  <table class="detail-table">
+    <tr><th>Job</th><td><a href="{{ application.job.get_absolute_url }}">{{ application.job.title }}</a></td></tr>
+    <tr><th>Company</th><td>{{ application.job.company.name }}</td></tr>
+    <tr><th>Category</th><td>{{ application.job.category.name }}</td></tr>
+    <tr><th>Email</th><td>{{ application.applicant_email }}</td></tr>
+    <tr><th>Phone</th><td>{{ application.applicant_phone }}</td></tr>
+    <tr><th>Resume Link</th><td>{% if application.resume_link %}<a href="{{ application.resume_link }}" target="_blank" rel="noopener">{{ application.resume_link }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Status</th><td>{{ application.get_status_display }}</td></tr>
+    <tr><th>Applied At</th><td>{{ application.applied_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  {% if application.resume_text %}
+  <h3>Resume</h3>
+  <p>{{ application.resume_text|linebreaks }}</p>
+  {% endif %}
+  {% if application.cover_letter %}
+  <h3>Cover Letter</h3>
+  <p>{{ application.cover_letter|linebreaks }}</p>
+  {% endif %}
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'application_update' application.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'application_delete' application.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'application_list' %}">Back to Applications</a>
+  </div>
+</div>
+{% endblock %}

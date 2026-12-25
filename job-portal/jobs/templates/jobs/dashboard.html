@@ -1,0 +1,71 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Dashboard — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_jobs }}</strong>Total Jobs</div>
+    <div class="stat good"><strong>{{ active_jobs }}</strong>Active Jobs</div>
+    <div class="stat good"><strong>{{ open_jobs }}</strong>Open Jobs</div>
+    <div class="stat"><strong>{{ total_categories }}</strong>Categories</div>
+    <div class="stat"><strong>{{ total_companies }}</strong>Companies</div>
+    <div class="stat"><strong>{{ total_applications }}</strong>Total Applications</div>
+    <div class="stat good"><strong>{{ applications_today }}</strong>Applications Today</div>
+    <div class="stat warn"><strong>{{ pending_applications }}</strong>Pending Applications</div>
+    <div class="stat good"><strong>{{ shortlisted_applications }}</strong>Shortlisted</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Closing Soon (next 7 days)</h2>
+  {% if closing_soon %}
+  <table>
+    <tr><th>Job</th><th>Company</th><th>Deadline</th><th>Days Left</th><th>Applications</th></tr>
+    {% for job in closing_soon %}
+    <tr>
+      <td><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></td>
+      <td>{{ job.company.name }}</td>
+      <td>{{ job.application_deadline|date:"d M Y" }}</td>
+      <td>{% if job.days_left == 0 %}<span class="badge warn">Last day</span>{% else %}{{ job.days_left }} day{{ job.days_left|pluralize }}{% endif %}</td>
+      <td>{{ job.application_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No jobs closing in the next 7 days.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Job Postings</h2>
+  {% if recent_jobs %}
+  <table>
+    <tr><th>Job</th><th>Company</th><th>Category</th><th>Type</th><th>Location</th><th>Posted</th><th>Status</th></tr>
+    {% for job in recent_jobs %}
+    <tr>
+      <td><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></td>
+      <td>{{ job.company.name }}</td>
+      <td>{{ job.category.name }}</td>
+      <td><span class="badge {{ job.job_type }}">{{ job.get_job_type_display }}</span></td>
+      <td>{{ job.location }}</td>
+      <td>{{ job.posted_date|date:"d M Y" }}</td>
+      <td>{% if job.is_open %}<span class="badge ok">Open</span>{% else %}<span class="badge fail">Closed</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No jobs posted yet. <a href="{% url 'job_create' %}">Post one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Applications</h2>
+  {% if recent_applications %}
+  <table>
+    <tr><th>Applicant</th><th>Job</th><th>Company</th><th>Status</th><th>Applied</th></tr>
+    {% for application in recent_applications %}
+    <tr>
+      <td><a href="{{ application.get_absolute_url }}">{{ application.applicant_name }}</a></td>
+      <td>{{ application.job.title }}</td>
+      <td>{{ application.job.company.name }}</td>
+      <td><span class="badge {{ application.status }}">{{ application.get_status_display }}</span></td>
+      <td>{{ application.applied_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No applications yet. <a href="{% url 'application_create' %}">Apply for a job</a>.</p>{% endif %}
+</div>
+{% endblock %}

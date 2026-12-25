@@ -1,0 +1,15 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{{ title }} — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  {% if job %}<p class="meta">Job: {{ job }} — {{ job.company.name }}, {{ job.location }}. Deadline {{ job.application_deadline|date:"d M Y" }}.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p class="meta">Give either a resume link or paste your resume text. One email address can apply to the same job only once, and applications close after the deadline.</p>
+    <button class="btn" type="submit">Submit Application</button>
+    <a class="btn secondary" href="{% url 'application_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

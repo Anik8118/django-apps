@@ -1,0 +1,39 @@
+{% extends 'jobs/base.html' %}
+{% block title %}Applications — Job Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Applications</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone…" value="{{ query }}">
+    <select name="job">
+      <option value="">All jobs</option>
+      {% for job in jobs %}
+      <option value="{{ job.pk }}" {% if selected_job == job.pk|stringformat:"s" %}selected{% endif %}>{{ job.title }} — {{ job.company.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" href="{% url 'application_create' %}">+ New Application</a>
+  </form>
+  {% if applications %}
+  <table>
+    <tr><th>Applicant</th><th>Email</th><th>Phone</th><th>Job</th><th>Status</th><th>Applied</th></tr>
+    {% for application in applications %}
+    <tr>
+      <td><a href="{{ application.get_absolute_url }}">{{ application.applicant_name }}</a></td>
+      <td>{{ application.applicant_email }}</td>
+      <td>{{ application.applicant_phone }}</td>
+      <td>{{ application.job.title }}</td>
+      <td><span class="badge {{ application.status }}">{{ application.get_status_display }}</span></td>
+      <td>{{ application.applied_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No applications found. <a href="{% url 'application_create' %}">Apply for a job</a>.</p>{% endif %}
+</div>
+{% endblock %}
