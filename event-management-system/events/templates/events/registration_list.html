@@ -1,0 +1,41 @@
+{% extends 'events/base.html' %}
+{% block title %}Registrations — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Registrations</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or phone..." value="{{ query }}">
+    <select name="event">
+      <option value="">All events</option>
+      {% for event in events %}
+      <option value="{{ event.pk }}" {% if selected_event == event.pk|stringformat:"s" %}selected{% endif %}>{{ event.title }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'registration_create' %}">+ Add Registration</a></p>
+  {% if registrations %}
+  <table>
+    <tr><th>Attendee</th><th>Email</th><th>Phone</th><th>Event</th><th>Tickets</th><th>Total</th><th>Status</th><th>Registered</th></tr>
+    {% for registration in registrations %}
+    <tr>
+      <td><a href="{{ registration.get_absolute_url }}">{{ registration.attendee_name }}</a></td>
+      <td>{{ registration.attendee_email }}</td>
+      <td>{{ registration.attendee_phone }}</td>
+      <td>{{ registration.event.title }}</td>
+      <td>{{ registration.number_of_tickets }}</td>
+      <td>৳{{ registration.total_price|floatformat:0 }}</td>
+      <td><span class="badge {{ registration.status }}">{{ registration.get_status_display }}</span></td>
+      <td>{{ registration.registered_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No registrations yet. <a href="{% url 'registration_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

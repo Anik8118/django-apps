@@ -1,0 +1,46 @@
+{% extends 'events/base.html' %}
+{% block title %}Events — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Events</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search title, venue or description..." value="{{ query }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for category in categories %}
+      <option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="organizer">
+      <option value="">All organizers</option>
+      {% for organizer in organizers %}
+      <option value="{{ organizer.pk }}" {% if selected_organizer == organizer.pk|stringformat:"s" %}selected{% endif %}>{{ organizer.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'event_create' %}">+ Add Event</a></p>
+  {% if events %}
+  <table>
+    <tr><th>Event</th><th>Category</th><th>Venue</th><th>Starts</th><th>Price</th><th>Seats Left</th><th>Status</th></tr>
+    {% for event in events %}
+    <tr>
+      <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
+      <td>{{ event.category.name }}</td>
+      <td>{{ event.venue }}</td>
+      <td>{{ event.start_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{{ event.price_display }}</td>
+      <td>{% if event.is_full %}<span class="badge fail">Full</span>{% else %}{{ event.seats_available }} / {{ event.capacity }}{% endif %}</td>
+      <td><span class="badge {{ event.status }}">{{ event.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No events found. <a href="{% url 'event_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

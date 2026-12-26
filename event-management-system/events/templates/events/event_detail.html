@@ -1,0 +1,56 @@
+{% extends 'events/base.html' %}
+{% block title %}{{ event.title }} — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ event.title }}</h2>
+  <p class="meta">
+    <span class="badge {{ event.status }}">{{ event.get_status_display }}</span>
+    {{ event.category.name }} &middot; Organized by
+    <a href="{{ event.organizer.get_absolute_url }}">{{ event.organizer.name }}</a>
+  </p>
+  <table class="detail-table">
+    <tr><th>Venue</th><td>{{ event.venue }}</td></tr>
+    <tr><th>Starts</th><td>{{ event.start_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Ends</th><td>{{ event.end_datetime|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Capacity</th><td>{{ event.capacity }}</td></tr>
+    <tr><th>Tickets Sold</th><td>{{ event.tickets_sold }}</td></tr>
+    <tr><th>Seats Available</th><td>{% if event.is_full %}<span class="badge fail">Full</span>{% else %}{{ event.seats_available }}{% endif %}</td></tr>
+    <tr><th>Ticket Price</th><td>{{ event.price_display }}</td></tr>
+    <tr><th>Revenue</th><td>৳{{ event.revenue|floatformat:0 }}</td></tr>
+    <tr><th>Description</th><td>{{ event.description|linebreaks }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if event.can_register %}
+    <a class="btn" href="{% url 'event_register' event.pk %}">Register for this Event</a>
+    {% elif event.is_past %}
+    <span class="badge fail">This event has ended</span>
+    {% elif event.status == 'cancelled' %}
+    <span class="badge fail">This event is cancelled</span>
+    {% elif event.is_full %}
+    <span class="badge fail">This event is full</span>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'event_update' event.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'event_delete' event.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'event_list' %}">All Events</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Registrations ({{ registrations|length }})</h2>
+  {% if registrations %}
+  <table>
+    <tr><th>Attendee</th><th>Email</th><th>Phone</th><th>Tickets</th><th>Total</th><th>Status</th><th>Registered</th></tr>
+    {% for registration in registrations %}
+    <tr>
+      <td><a href="{{ registration.get_absolute_url }}">{{ registration.attendee_name }}</a></td>
+      <td>{{ registration.attendee_email }}</td>
+      <td>{{ registration.attendee_phone }}</td>
+      <td>{{ registration.number_of_tickets }}</td>
+      <td>৳{{ registration.total_price|floatformat:0 }}</td>
+      <td><span class="badge {{ registration.status }}">{{ registration.get_status_display }}</span></td>
+      <td>{{ registration.registered_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No registrations yet.</p>{% endif %}
+</div>
+{% endblock %}

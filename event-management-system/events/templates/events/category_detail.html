@@ -1,0 +1,30 @@
+{% extends 'events/base.html' %}
+{% block title %}{{ category.name }} — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ category.name }}</h2>
+  <p class="meta">{{ category.event_count }} event{{ category.event_count|pluralize }}</p>
+  <p>{{ category.description|linebreaks }}</p>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'category_update' category.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'category_delete' category.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'category_list' %}">All Categories</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Events in this Category</h2>
+  {% if events %}
+  <table>
+    <tr><th>Event</th><th>Venue</th><th>Starts</th><th>Status</th></tr>
+    {% for event in events %}
+    <tr>
+      <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
+      <td>{{ event.venue }}</td>
+      <td>{{ event.start_datetime|date:"d M Y, h:i A" }}</td>
+      <td><span class="badge {{ event.status }}">{{ event.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No events in this category yet.</p>{% endif %}
+</div>
+{% endblock %}

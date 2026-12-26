@@ -1,0 +1,16 @@
+{% extends 'events/base.html' %}
+{% block title %}{{ title }} — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  {% if event %}
+  <p class="meta">Event: <a href="{{ event.get_absolute_url }}">{{ event.title }}</a> &middot; {{ event.start_datetime|date:"d M Y, h:i A" }} &middot; {{ event.venue }} &middot; {{ event.price_display }} per ticket &middot; {{ event.seats_available }} seat{{ event.seats_available|pluralize }} left</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    <a class="btn secondary" href="{% url 'registration_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

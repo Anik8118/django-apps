@@ -1,0 +1,73 @@
+{% extends 'events/base.html' %}
+{% block title %}Dashboard — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_events }}</strong>Total Events</div>
+    <div class="stat good"><strong>{{ upcoming_events }}</strong>Upcoming Events</div>
+    <div class="stat good"><strong>{{ ongoing_events }}</strong>Ongoing Events</div>
+    <div class="stat"><strong>{{ total_categories }}</strong>Categories</div>
+    <div class="stat"><strong>{{ total_organizers }}</strong>Organizers</div>
+    <div class="stat"><strong>{{ total_registrations }}</strong>Total Registrations</div>
+    <div class="stat"><strong>{{ total_tickets_sold }}</strong>Tickets Sold</div>
+    <div class="stat good"><strong>৳{{ total_revenue|floatformat:0 }}</strong>Total Revenue</div>
+    <div class="stat good"><strong>{{ registrations_today }}</strong>Registrations Today</div>
+    <div class="stat warn"><strong>{{ cancelled_registrations }}</strong>Cancelled Registrations</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Upcoming Events</h2>
+  {% if upcoming_list %}
+  <table>
+    <tr><th>Event</th><th>Venue</th><th>Starts</th><th>Price</th><th>Seats Left</th><th>Status</th></tr>
+    {% for event in upcoming_list %}
+    <tr>
+      <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
+      <td>{{ event.venue }}</td>
+      <td>{{ event.start_datetime|date:"d M Y, h:i A" }}</td>
+      <td>{{ event.price_display }}</td>
+      <td>{% if event.is_full %}<span class="badge fail">Full</span>{% else %}{{ event.seats_available }}{% endif %}</td>
+      <td><span class="badge {{ event.status }}">{{ event.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming events. <a href="{% url 'event_create' %}">Create one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Events</h2>
+  {% if recent_events %}
+  <table>
+    <tr><th>Event</th><th>Category</th><th>Organizer</th><th>Starts</th><th>Tickets Sold</th><th>Revenue</th></tr>
+    {% for event in recent_events %}
+    <tr>
+      <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
+      <td>{{ event.category.name }}</td>
+      <td>{{ event.organizer.name }}</td>
+      <td>{{ event.start_datetime|date:"d M Y" }}</td>
+      <td>{{ event.tickets_sold }} / {{ event.capacity }}</td>
+      <td>৳{{ event.revenue|floatformat:0 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No events yet. <a href="{% url 'event_create' %}">Create one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Registrations</h2>
+  {% if recent_registrations %}
+  <table>
+    <tr><th>Attendee</th><th>Event</th><th>Tickets</th><th>Total</th><th>Status</th><th>Registered</th></tr>
+    {% for registration in recent_registrations %}
+    <tr>
+      <td><a href="{{ registration.get_absolute_url }}">{{ registration.attendee_name }}</a></td>
+      <td>{{ registration.event.title }}</td>
+      <td>{{ registration.number_of_tickets }}</td>
+      <td>৳{{ registration.total_price|floatformat:0 }}</td>
+      <td><span class="badge {{ registration.status }}">{{ registration.get_status_display }}</span></td>
+      <td>{{ registration.registered_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No registrations yet. <a href="{% url 'registration_create' %}">Register someone</a>.</p>{% endif %}
+</div>
+{% endblock %}

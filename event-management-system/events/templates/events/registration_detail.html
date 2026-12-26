@@ -1,0 +1,25 @@
+{% extends 'events/base.html' %}
+{% block title %}{{ registration.attendee_name }} — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ registration.attendee_name }}</h2>
+  <p class="meta"><span class="badge {{ registration.status }}">{{ registration.get_status_display }}</span> registered {{ registration.registered_at|date:"d M Y, h:i A" }}</p>
+  <table class="detail-table">
+    <tr><th>Event</th><td><a href="{{ registration.event.get_absolute_url }}">{{ registration.event.title }}</a></td></tr>
+    <tr><th>Email</th><td>{{ registration.attendee_email }}</td></tr>
+    <tr><th>Phone</th><td>{{ registration.attendee_phone }}</td></tr>
+    <tr><th>Tickets</th><td>{{ registration.number_of_tickets }}</td></tr>
+    <tr><th>Ticket Price</th><td>{{ registration.event.price_display }}</td></tr>
+    <tr><th>Total Price</th><td>৳{{ registration.total_price|floatformat:0 }}</td></tr>
+    <tr><th>Status</th><td>{{ registration.get_status_display }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if registration.status == 'confirmed' %}
+    <a class="btn danger" href="{% url 'registration_cancel' registration.pk %}">Cancel Registration</a>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'registration_update' registration.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'registration_delete' registration.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'registration_list' %}">All Registrations</a>
+  </div>
+</div>
+{% endblock %}

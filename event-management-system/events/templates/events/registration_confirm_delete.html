@@ -1,0 +1,27 @@
+{% extends 'events/base.html' %}
+{% if cancel %}
+{% block title %}Cancel Registration — Event Management System{% endblock %}
+{% else %}
+{% block title %}Delete Registration — Event Management System{% endblock %}
+{% endif %}
+{% block content %}
+<div class="card">
+  {% if cancel %}
+  <h2>Cancel Registration</h2>
+  <p>Are you sure you want to cancel the registration of <strong>{{ registration.attendee_name }}</strong> for <strong>"{{ registration.event.title }}"</strong>? The {{ registration.number_of_tickets }} seat{{ registration.number_of_tickets|pluralize }} will be freed for other attendees.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, cancel registration</button>
+    <a class="btn secondary" href="{{ registration.get_absolute_url }}">Keep it</a>
+  </form>
+  {% else %}
+  <h2>Delete Registration</h2>
+  <p>Are you sure you want to permanently delete the registration of <strong>{{ registration.attendee_name }}</strong> for <strong>"{{ registration.event.title }}"</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ registration.get_absolute_url }}">Cancel</a>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

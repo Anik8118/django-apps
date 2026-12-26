@@ -1,0 +1,13 @@
+{% extends 'events/base.html' %}
+{% block title %}Delete Event — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Event</h2>
+  <p>Are you sure you want to delete the event <strong>"{{ event }}"</strong>? Its registrations will be deleted too.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ event.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'events/base.html' %}
+{% block title %}{{ organizer.name }} — Event Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ organizer.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Organization</th><td>{{ organizer.organization|default:"—" }}</td></tr>
+    <tr><th>Email</th><td>{{ organizer.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ organizer.phone }}</td></tr>
+    <tr><th>Events</th><td>{{ organizer.event_count }} ({{ organizer.upcoming_event_count }} upcoming)</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'organizer_update' organizer.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'organizer_delete' organizer.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'organizer_list' %}">All Organizers</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Events by this Organizer</h2>
+  {% if events %}
+  <table>
+    <tr><th>Event</th><th>Category</th><th>Venue</th><th>Starts</th><th>Status</th></tr>
+    {% for event in events %}
+    <tr>
+      <td><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></td>
+      <td>{{ event.category.name }}</td>
+      <td>{{ event.venue }}</td>
+      <td>{{ event.start_datetime|date:"d M Y, h:i A" }}</td>
+      <td><span class="badge {{ event.status }}">{{ event.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No events by this organizer yet.</p>{% endif %}
+</div>
+{% endblock %}
