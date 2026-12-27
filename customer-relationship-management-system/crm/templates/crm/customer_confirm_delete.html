@@ -1,0 +1,14 @@
+{% extends 'crm/base.html' %}
+{% block title %}Delete Customer — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Customer</h2>
+  <p>Are you sure you want to delete customer <strong>{{ customer.name }}</strong> ({{ customer.email }})?</p>
+  <p>Its contacts and interactions will be deleted too. A customer with deals cannot be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ customer.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

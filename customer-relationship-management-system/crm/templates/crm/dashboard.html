@@ -1,0 +1,98 @@
+{% extends 'crm/base.html' %}
+{% block title %}Dashboard — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_customers }}</strong>Total Customers</div>
+    <div class="stat"><strong>{{ total_leads }}</strong>Leads</div>
+    <div class="stat"><strong>{{ total_prospects }}</strong>Prospects</div>
+    <div class="stat good"><strong>{{ total_active_customers }}</strong>Active Customers</div>
+    <div class="stat"><strong>{{ total_contacts }}</strong>Contacts</div>
+    <div class="stat"><strong>{{ total_deals }}</strong>Total Deals</div>
+    <div class="stat"><strong>{{ open_deals }}</strong>Open Deals</div>
+    <div class="stat good"><strong>{{ won_deals }}</strong>Won Deals</div>
+    <div class="stat warn"><strong>{{ lost_deals }}</strong>Lost Deals</div>
+    <div class="stat good"><strong>৳{{ pipeline_value|floatformat:0 }}</strong>Pipeline Value</div>
+    <div class="stat good"><strong>৳{{ won_value|floatformat:0 }}</strong>Won Value</div>
+    <div class="stat"><strong>{{ total_interactions }}</strong>Interactions</div>
+    <div class="stat"><strong>{{ interactions_today }}</strong>Interactions Today</div>
+    <div class="stat warn"><strong>{{ overdue_follow_ups }}</strong>Overdue Follow-ups</div>
+    <div class="stat"><strong>{{ follow_ups_today }}</strong>Follow-ups Today</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Deals by Stage</h2>
+  <table>
+    <tr><th>Stage</th><th>Deals</th></tr>
+    {% for label, count in deals_by_stage %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Overdue Follow-ups</h2>
+  {% if overdue_list %}
+  <table>
+    <tr><th>Subject</th><th>Customer</th><th>Follow-up Date</th></tr>
+    {% for interaction in overdue_list %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td><span class="badge fail">{{ interaction.follow_up_date|date:"d M Y" }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{% url 'follow_up_list' %}">See all follow-ups</a></p>
+  {% else %}<p>No overdue follow-ups. &#9989;</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Deals</h2>
+  {% if recent_deals %}
+  <table>
+    <tr><th>Deal</th><th>Customer</th><th>Value</th><th>Stage</th><th>Expected Close</th></tr>
+    {% for deal in recent_deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.title }}</a></td>
+      <td>{{ deal.customer.name }}</td>
+      <td>{{ deal.value_display }}</td>
+      <td><span class="badge {{ deal.stage }}">{{ deal.get_stage_display }}</span></td>
+      <td>{{ deal.expected_close_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals yet. <a href="{% url 'deal_create' %}">Create one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Customers</h2>
+  {% if recent_customers %}
+  <table>
+    <tr><th>Customer</th><th>Email</th><th>Status</th><th>Added</th></tr>
+    {% for customer in recent_customers %}
+    <tr>
+      <td><a href="{{ customer.get_absolute_url }}">{{ customer.name }}</a></td>
+      <td>{{ customer.email }}</td>
+      <td><span class="badge {{ customer.status }}">{{ customer.get_status_display }}</span></td>
+      <td>{{ customer.created_at|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers yet. <a href="{% url 'customer_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Interactions</h2>
+  {% if recent_interactions %}
+  <table>
+    <tr><th>Subject</th><th>Type</th><th>Customer</th><th>Date</th></tr>
+    {% for interaction in recent_interactions %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td>{{ interaction.interaction_date|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No interactions yet. <a href="{% url 'interaction_create' %}">Log one</a>.</p>{% endif %}
+</div>
+{% endblock %}

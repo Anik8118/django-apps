@@ -1,0 +1,32 @@
+{% extends 'crm/base.html' %}
+{% block title %}Contacts — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Contacts</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email or role..." value="{{ query }}">
+    <select name="customer">
+      <option value="">All customers</option>
+      {% for customer in customers %}
+      <option value="{{ customer.pk }}" {% if selected_customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'contact_create' %}">+ Add Contact</a></p>
+  {% if contacts %}
+  <table>
+    <tr><th>Name</th><th>Role</th><th>Customer</th><th>Email</th><th>Phone</th></tr>
+    {% for contact in contacts %}
+    <tr>
+      <td><a href="{{ contact.get_absolute_url }}">{{ contact.name }}</a></td>
+      <td>{{ contact.role|default:"—" }}</td>
+      <td><a href="{{ contact.customer.get_absolute_url }}">{{ contact.customer.name }}</a></td>
+      <td>{{ contact.email }}</td>
+      <td>{{ contact.phone|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No contacts found. <a href="{% url 'contact_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

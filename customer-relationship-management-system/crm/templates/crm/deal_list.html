@@ -1,0 +1,39 @@
+{% extends 'crm/base.html' %}
+{% block title %}Deals — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Deals</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search deal title or customer..." value="{{ query }}">
+    <select name="stage">
+      <option value="">All stages</option>
+      {% for value, label in stage_choices %}
+      <option value="{{ value }}" {% if stage_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="customer">
+      <option value="">All customers</option>
+      {% for customer in customers %}
+      <option value="{{ customer.pk }}" {% if selected_customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'deal_create' %}">+ Add Deal</a></p>
+  {% if deals %}
+  <table>
+    <tr><th>Deal</th><th>Customer</th><th>Value</th><th>Stage</th><th>Probability</th><th>Expected Close</th></tr>
+    {% for deal in deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.title }}</a></td>
+      <td>{{ deal.customer.name }}</td>
+      <td>{{ deal.value_display }}</td>
+      <td><span class="badge {{ deal.stage }}">{{ deal.get_stage_display }}</span></td>
+      <td>{{ deal.probability }}%</td>
+      <td>{{ deal.expected_close_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals found. <a href="{% url 'deal_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

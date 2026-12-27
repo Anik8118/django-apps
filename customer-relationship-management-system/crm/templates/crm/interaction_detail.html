@@ -1,0 +1,20 @@
+{% extends 'crm/base.html' %}
+{% block title %}{{ interaction.subject }} — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ interaction.subject }}</h2>
+  <p class="meta"><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span> {{ interaction.interaction_date|date:"d M Y, h:i A" }}</p>
+  <table class="detail-table">
+    <tr><th>Customer</th><td><a href="{{ interaction.customer.get_absolute_url }}">{{ interaction.customer.name }}</a></td></tr>
+    <tr><th>Deal</th><td>{% if interaction.deal %}<a href="{{ interaction.deal.get_absolute_url }}">{{ interaction.deal.title }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Notes</th><td>{{ interaction.notes|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Follow-up Date</th><td>{% if interaction.follow_up_date %}{% if interaction.is_overdue %}<span class="badge fail">{{ interaction.follow_up_date|date:"d M Y" }} (overdue)</span>{% else %}{{ interaction.follow_up_date|date:"d M Y" }}{% endif %}{% else %}—{% endif %}</td></tr>
+    <tr><th>Logged</th><td>{{ interaction.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'interaction_update' interaction.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'interaction_delete' interaction.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'interaction_list' %}">Back to Interactions</a>
+  </div>
+</div>
+{% endblock %}

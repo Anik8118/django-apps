@@ -1,0 +1,14 @@
+{% extends 'crm/base.html' %}
+{% block title %}Delete Deal — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Deal</h2>
+  <p>Are you sure you want to delete deal <strong>{{ deal.title }}</strong> ({{ deal.value_display }}) for {{ deal.customer.name }}?</p>
+  <p>Closed (Won or Lost) deals cannot be deleted — they are part of the sales record.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ deal.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

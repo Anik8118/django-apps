@@ -1,0 +1,51 @@
+{% extends 'crm/base.html' %}
+{% block title %}{{ deal.title }} — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ deal.title }}</h2>
+  <p class="meta"><span class="badge {{ deal.stage }}">{{ deal.get_stage_display }}</span> Customer: <a href="{{ deal.customer.get_absolute_url }}">{{ deal.customer.name }}</a></p>
+  <table class="detail-table">
+    <tr><th>Value</th><td>{{ deal.value_display }}</td></tr>
+    <tr><th>Probability</th><td>{{ deal.probability }}%</td></tr>
+    <tr><th>Expected Value</th><td>৳{{ deal.expected_value|floatformat:0 }}</td></tr>
+    <tr><th>Expected Close Date</th><td>{{ deal.expected_close_date|date:"d M Y" }}</td></tr>
+    {% if deal.closed_at %}
+    <tr><th>Closed</th><td>{{ deal.closed_at|date:"d M Y, h:i A" }}</td></tr>
+    {% endif %}
+    <tr><th>Created</th><td>{{ deal.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if deal.is_open %}
+    <a class="btn" href="{% url 'deal_update' deal.pk %}">Edit</a>
+    <form method="post" action="{% url 'deal_close' deal.pk 'won' %}">
+      {% csrf_token %}
+      <button class="btn good" type="submit">Mark as Won</button>
+    </form>
+    <form method="post" action="{% url 'deal_close' deal.pk 'lost' %}">
+      {% csrf_token %}
+      <button class="btn danger" type="submit">Mark as Lost</button>
+    </form>
+    <a class="btn danger" href="{% url 'deal_delete' deal.pk %}">Delete</a>
+    {% else %}
+    <p><em>This deal is {{ deal.get_stage_display|lower }} — closed deals cannot be edited, re-opened or deleted.</em></p>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'deal_list' %}">Back to Deals</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Interactions on this Deal</h3>
+  {% if interactions %}
+  <table>
+    <tr><th>Subject</th><th>Type</th><th>Date</th><th>Follow-up</th></tr>
+    {% for interaction in interactions %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.interaction_date|date:"d M Y, h:i A" }}</td>
+      <td>{% if interaction.follow_up_date %}{{ interaction.follow_up_date|date:"d M Y" }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No interactions on this deal yet.</p>{% endif %}
+</div>
+{% endblock %}

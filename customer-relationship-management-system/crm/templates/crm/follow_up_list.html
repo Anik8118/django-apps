@@ -1,0 +1,49 @@
+{% extends 'crm/base.html' %}
+{% block title %}Follow-ups — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Follow-ups — {{ today|date:"d M Y" }}</h2>
+  <h3>Overdue</h3>
+  {% if overdue %}
+  <table>
+    <tr><th>Subject</th><th>Customer</th><th>Type</th><th>Follow-up Date</th></tr>
+    {% for interaction in overdue %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td><span class="badge fail">{{ interaction.follow_up_date|date:"d M Y" }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No overdue follow-ups. &#9989;</p>{% endif %}
+  <h3>Due Today</h3>
+  {% if due_today %}
+  <table>
+    <tr><th>Subject</th><th>Customer</th><th>Type</th><th>Follow-up Date</th></tr>
+    {% for interaction in due_today %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.follow_up_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>Nothing due today.</p>{% endif %}
+  <h3>Upcoming</h3>
+  {% if upcoming %}
+  <table>
+    <tr><th>Subject</th><th>Customer</th><th>Type</th><th>Follow-up Date</th></tr>
+    {% for interaction in upcoming %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.follow_up_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming follow-ups.</p>{% endif %}
+</div>
+{% endblock %}

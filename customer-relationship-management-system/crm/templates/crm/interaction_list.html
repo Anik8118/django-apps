@@ -1,0 +1,39 @@
+{% extends 'crm/base.html' %}
+{% block title %}Interactions — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Interactions</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search subject, notes or customer..." value="{{ query }}">
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="customer">
+      <option value="">All customers</option>
+      {% for customer in customers %}
+      <option value="{{ customer.pk }}" {% if selected_customer == customer.pk|stringformat:"s" %}selected{% endif %}>{{ customer.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'interaction_create' %}">+ Log Interaction</a> <a class="btn secondary" href="{% url 'follow_up_list' %}">Follow-ups</a></p>
+  {% if interactions %}
+  <table>
+    <tr><th>Subject</th><th>Type</th><th>Customer</th><th>Deal</th><th>Date</th><th>Follow-up</th></tr>
+    {% for interaction in interactions %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.customer.name }}</td>
+      <td>{% if interaction.deal %}{{ interaction.deal.title }}{% else %}—{% endif %}</td>
+      <td>{{ interaction.interaction_date|date:"d M Y, h:i A" }}</td>
+      <td>{% if interaction.follow_up_date %}{% if interaction.is_overdue %}<span class="badge fail">{{ interaction.follow_up_date|date:"d M Y" }}</span>{% else %}{{ interaction.follow_up_date|date:"d M Y" }}{% endif %}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No interactions found. <a href="{% url 'interaction_create' %}">Log one</a>.</p>{% endif %}
+</div>
+{% endblock %}

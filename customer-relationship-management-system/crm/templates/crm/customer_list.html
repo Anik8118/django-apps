@@ -1,0 +1,40 @@
+{% extends 'crm/base.html' %}
+{% block title %}Customers — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, company, email or phone..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="source">
+      <option value="">All sources</option>
+      {% for value, label in source_choices %}
+      <option value="{{ value }}" {% if source_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'customer_create' %}">+ Add Customer</a></p>
+  {% if customers %}
+  <table>
+    <tr><th>Customer</th><th>Email</th><th>Phone</th><th>Status</th><th>Source</th><th>Deals</th><th>Open Value</th></tr>
+    {% for customer in customers %}
+    <tr>
+      <td><a href="{{ customer.get_absolute_url }}">{{ customer.name }}</a></td>
+      <td>{{ customer.email }}</td>
+      <td>{{ customer.phone }}</td>
+      <td><span class="badge {{ customer.status }}">{{ customer.get_status_display }}</span></td>
+      <td>{{ customer.get_source_display }}</td>
+      <td>{{ customer.deal_count }}</td>
+      <td>৳{{ customer.open_deal_value|floatformat:0 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers found. <a href="{% url 'customer_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

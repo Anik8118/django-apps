@@ -1,0 +1,14 @@
+{% extends 'crm/base.html' %}
+{% block title %}Close Deal — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Close Deal as {{ result|title }}</h2>
+  <p>Are you sure you want to mark deal <strong>{{ deal.title }}</strong> ({{ deal.value_display }}) for {{ deal.customer.name }} as <strong>{{ result }}</strong>?</p>
+  <p>Once closed, a deal cannot be edited, re-opened or deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn {% if result == 'won' %}good{% else %}danger{% endif %}" type="submit">Yes, mark as {{ result }}</button>
+    <a class="btn secondary" href="{{ deal.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

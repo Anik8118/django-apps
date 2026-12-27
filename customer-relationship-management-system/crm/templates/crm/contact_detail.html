@@ -1,0 +1,20 @@
+{% extends 'crm/base.html' %}
+{% block title %}{{ contact.name }} — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ contact.name }}</h2>
+  <p class="meta">Contact at <a href="{{ contact.customer.get_absolute_url }}">{{ contact.customer.name }}</a></p>
+  <table class="detail-table">
+    <tr><th>Role</th><td>{{ contact.role|default:"—" }}</td></tr>
+    <tr><th>Email</th><td>{{ contact.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ contact.phone|default:"—" }}</td></tr>
+    <tr><th>Customer</th><td><a href="{{ contact.customer.get_absolute_url }}">{{ contact.customer.name }}</a></td></tr>
+    <tr><th>Added</th><td>{{ contact.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'contact_update' contact.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'contact_delete' contact.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'contact_list' %}">Back to Contacts</a>
+  </div>
+</div>
+{% endblock %}

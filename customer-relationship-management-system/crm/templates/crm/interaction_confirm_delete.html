@@ -1,0 +1,13 @@
+{% extends 'crm/base.html' %}
+{% block title %}Delete Interaction — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Interaction</h2>
+  <p>Are you sure you want to delete interaction <strong>{{ interaction.subject }}</strong> with {{ interaction.customer.name }}?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ interaction.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

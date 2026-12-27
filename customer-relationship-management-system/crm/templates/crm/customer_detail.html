@@ -1,0 +1,75 @@
+{% extends 'crm/base.html' %}
+{% block title %}{{ customer.name }} — Customer Relationship Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ customer.name }}</h2>
+  <p class="meta"><span class="badge {{ customer.status }}">{{ customer.get_status_display }}</span> Source: {{ customer.get_source_display }} &middot; Added {{ customer.created_at|date:"d M Y" }}</p>
+  <table class="detail-table">
+    <tr><th>Company</th><td>{{ customer.company|default:"—" }}</td></tr>
+    <tr><th>Email</th><td>{{ customer.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ customer.phone }}</td></tr>
+    <tr><th>Address</th><td>{{ customer.address|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Contacts</th><td>{{ customer.contact_count }}</td></tr>
+    <tr><th>Deals</th><td>{{ customer.deal_count }} ({{ customer.open_deal_count }} open)</td></tr>
+    <tr><th>Open Deal Value</th><td>৳{{ customer.open_deal_value|floatformat:0 }}</td></tr>
+    <tr><th>Won Deal Value</th><td>৳{{ customer.won_deal_value|floatformat:0 }}</td></tr>
+    <tr><th>Interactions</th><td>{{ customer.interaction_count }} ({{ customer.overdue_follow_up_count }} overdue follow-ups)</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'customer_update' customer.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'customer_delete' customer.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'customer_list' %}">Back to Customers</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Contacts</h3>
+  {% if contacts %}
+  <table>
+    <tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th></tr>
+    {% for contact in contacts %}
+    <tr>
+      <td><a href="{{ contact.get_absolute_url }}">{{ contact.name }}</a></td>
+      <td>{{ contact.role|default:"—" }}</td>
+      <td>{{ contact.email }}</td>
+      <td>{{ contact.phone|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No contacts yet.</p>{% endif %}
+  <p><a class="btn" href="{% url 'customer_contact_create' customer.pk %}">+ Add Contact</a></p>
+</div>
+<div class="card">
+  <h3>Deals</h3>
+  {% if deals %}
+  <table>
+    <tr><th>Deal</th><th>Value</th><th>Stage</th><th>Expected Close</th></tr>
+    {% for deal in deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.title }}</a></td>
+      <td>{{ deal.value_display }}</td>
+      <td><span class="badge {{ deal.stage }}">{{ deal.get_stage_display }}</span></td>
+      <td>{{ deal.expected_close_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals yet.</p>{% endif %}
+  <p><a class="btn" href="{% url 'customer_deal_create' customer.pk %}">+ Add Deal</a></p>
+</div>
+<div class="card">
+  <h3>Interactions</h3>
+  {% if interactions %}
+  <table>
+    <tr><th>Subject</th><th>Type</th><th>Date</th><th>Follow-up</th></tr>
+    {% for interaction in interactions %}
+    <tr>
+      <td><a href="{{ interaction.get_absolute_url }}">{{ interaction.subject }}</a></td>
+      <td><span class="badge {{ interaction.interaction_type }}">{{ interaction.get_interaction_type_display }}</span></td>
+      <td>{{ interaction.interaction_date|date:"d M Y, h:i A" }}</td>
+      <td>{% if interaction.follow_up_date %}{% if interaction.is_overdue %}<span class="badge fail">{{ interaction.follow_up_date|date:"d M Y" }}</span>{% else %}{{ interaction.follow_up_date|date:"d M Y" }}{% endif %}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No interactions yet.</p>{% endif %}
+  <p><a class="btn" href="{% url 'customer_interaction_create' customer.pk %}">+ Log Interaction</a></p>
+</div>
+{% endblock %}
