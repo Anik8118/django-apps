@@ -1,0 +1,13 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Delete Prescription — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Prescription</h2>
+  <p>Are you sure you want to delete "<strong>{{ prescription }}</strong>"?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'prescription_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

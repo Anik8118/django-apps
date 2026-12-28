@@ -1,0 +1,20 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ prescription.diagnosis }} — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ prescription.diagnosis }}</h2>
+  <p class="meta">Patient: <a href="{{ prescription.patient.get_absolute_url }}">{{ prescription.patient.name }}</a> &middot; {{ prescription.prescribed_date|date:"d M Y" }}</p>
+  <table class="detail-table">
+    <tr><th>Appointment</th><td><a href="{{ prescription.appointment.get_absolute_url }}">{{ prescription.appointment.scheduled_at|date:"d M Y, h:i A" }}</a> with {{ prescription.appointment.doctor.name }}</td></tr>
+    <tr><th>Medication</th><td>{{ prescription.medication|linebreaksbr }}</td></tr>
+    <tr><th>Dosage</th><td>{{ prescription.dosage|default:"—" }}</td></tr>
+    <tr><th>Treatment / Advice</th><td>{{ prescription.treatment|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Written</th><td>{{ prescription.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'prescription_update' prescription.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'prescription_delete' prescription.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'prescription_list' %}">Back to Prescriptions</a>
+  </div>
+</div>
+{% endblock %}

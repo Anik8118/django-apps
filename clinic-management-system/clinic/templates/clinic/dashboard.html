@@ -1,0 +1,102 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Dashboard — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_doctors }}</strong>Total Doctors</div>
+    <div class="stat good"><strong>{{ active_doctors }}</strong>Active Doctors</div>
+    <div class="stat"><strong>{{ total_patients }}</strong>Total Patients</div>
+    <div class="stat"><strong>{{ total_appointments }}</strong>Total Appointments</div>
+    <div class="stat"><strong>{{ scheduled_appointments }}</strong>Scheduled</div>
+    <div class="stat good"><strong>{{ completed_appointments }}</strong>Completed</div>
+    <div class="stat warn"><strong>{{ cancelled_appointments }}</strong>Cancelled</div>
+    <div class="stat warn"><strong>{{ no_show_appointments }}</strong>No Show</div>
+    <div class="stat"><strong>{{ total_prescriptions }}</strong>Prescriptions</div>
+    <div class="stat"><strong>{{ appointments_today }}</strong>Appointments Today</div>
+    <div class="stat"><strong>{{ upcoming_appointments }}</strong>Upcoming</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Appointments by Status</h2>
+  <table>
+    <tr><th>Status</th><th>Appointments</th></tr>
+    {% for label, count in appointments_by_status %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Doctors by Specialization</h2>
+  <table>
+    <tr><th>Specialization</th><th>Doctors</th></tr>
+    {% for label, count in doctors_by_specialization %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Today's Appointments</h2>
+  {% if todays_appointments %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr>
+    {% for appointment in todays_appointments %}
+    <tr>
+      <td>{{ appointment.scheduled_at|date:"h:i A" }}</td>
+      <td><a href="{{ appointment.patient.get_absolute_url }}">{{ appointment.patient.name }}</a></td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td><span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{% url 'today_appointments' %}">See all of today's appointments</a></p>
+  {% else %}<p>No appointments today. <a href="{% url 'appointment_create' %}">Book one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Upcoming Appointments</h2>
+  {% if upcoming_list %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Patient</th><th>Doctor</th><th>Reason</th></tr>
+    {% for appointment in upcoming_list %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td>{{ appointment.reason|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming appointments. <a href="{% url 'appointment_create' %}">Book one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recently Registered Patients</h2>
+  {% if recent_patients %}
+  <table>
+    <tr><th>Patient</th><th>Age</th><th>Phone</th><th>Registered</th></tr>
+    {% for patient in recent_patients %}
+    <tr>
+      <td><a href="{{ patient.get_absolute_url }}">{{ patient.name }}</a></td>
+      <td>{{ patient.age }}</td>
+      <td>{{ patient.phone }}</td>
+      <td>{{ patient.created_at|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No patients yet. <a href="{% url 'patient_create' %}">Register one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Prescriptions</h2>
+  {% if recent_prescriptions %}
+  <table>
+    <tr><th>Diagnosis</th><th>Patient</th><th>Date</th></tr>
+    {% for prescription in recent_prescriptions %}
+    <tr>
+      <td><a href="{{ prescription.get_absolute_url }}">{{ prescription.diagnosis }}</a></td>
+      <td>{{ prescription.patient.name }}</td>
+      <td>{{ prescription.prescribed_date|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No prescriptions yet.</p>{% endif %}
+</div>
+{% endblock %}

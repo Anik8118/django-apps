@@ -1,0 +1,32 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Prescriptions — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Prescriptions</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search diagnosis, medication or patient..." value="{{ query }}">
+    <select name="patient">
+      <option value="">All patients</option>
+      {% for patient in patients %}
+      <option value="{{ patient.pk }}" {% if selected_patient == patient.pk|stringformat:"s" %}selected{% endif %}>{{ patient.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'prescription_create' %}">+ Write Prescription</a></p>
+  {% if prescriptions %}
+  <table>
+    <tr><th>Date</th><th>Diagnosis</th><th>Patient</th><th>Doctor</th><th>Medication</th></tr>
+    {% for prescription in prescriptions %}
+    <tr>
+      <td><a href="{{ prescription.get_absolute_url }}">{{ prescription.prescribed_date|date:"d M Y" }}</a></td>
+      <td>{{ prescription.diagnosis }}</td>
+      <td>{{ prescription.patient.name }}</td>
+      <td>{{ prescription.appointment.doctor.name }}</td>
+      <td>{{ prescription.medication|linebreaksbr }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No prescriptions found. <a href="{% url 'prescription_create' %}">Write one</a>.</p>{% endif %}
+</div>
+{% endblock %}

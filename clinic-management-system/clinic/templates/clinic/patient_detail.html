@@ -1,0 +1,54 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ patient.name }} — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ patient.name }}</h2>
+  <p class="meta">{{ patient.age }} years old &middot; {{ patient.get_gender_display }}{% if patient.blood_group %} &middot; Blood group {{ patient.blood_group }}{% endif %}</p>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ patient.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ patient.email|default:"—" }}</td></tr>
+    <tr><th>Address</th><td>{{ patient.address|default:"—"|linebreaksbr }}</td></tr>
+    <tr><th>Total Appointments</th><td>{{ patient.appointment_count }}</td></tr>
+    <tr><th>Prescriptions</th><td>{{ patient.prescription_count }}</td></tr>
+    <tr><th>Registered</th><td>{{ patient.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'patient_update' patient.pk %}">Edit</a>
+    <a class="btn" href="{% url 'patient_appointment_create' patient.pk %}">Book Appointment</a>
+    <a class="btn" href="{% url 'patient_prescription_create' patient.pk %}">Write Prescription</a>
+    <a class="btn danger" href="{% url 'patient_delete' patient.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'patient_list' %}">Back to Patients</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Appointments</h3>
+  {% if appointments %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Doctor</th><th>Status</th><th>Reason</th></tr>
+    {% for appointment in appointments %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td><span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+      <td>{{ appointment.reason|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No appointments yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Prescriptions</h3>
+  {% if prescriptions %}
+  <table>
+    <tr><th>Date</th><th>Diagnosis</th><th>Medication</th></tr>
+    {% for prescription in prescriptions %}
+    <tr>
+      <td><a href="{{ prescription.get_absolute_url }}">{{ prescription.prescribed_date|date:"d M Y" }}</a></td>
+      <td>{{ prescription.diagnosis }}</td>
+      <td>{{ prescription.medication|linebreaksbr }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No prescriptions yet.</p>{% endif %}
+</div>
+{% endblock %}

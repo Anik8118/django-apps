@@ -1,0 +1,44 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Appointments — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Appointments</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search doctor, patient or reason..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="doctor">
+      <option value="">All doctors</option>
+      {% for doctor in doctors %}
+      <option value="{{ doctor.pk }}" {% if selected_doctor == doctor.pk|stringformat:"s" %}selected{% endif %}>{{ doctor.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="patient">
+      <option value="">All patients</option>
+      {% for patient in patients %}
+      <option value="{{ patient.pk }}" {% if selected_patient == patient.pk|stringformat:"s" %}selected{% endif %}>{{ patient.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'appointment_create' %}">+ Book Appointment</a></p>
+  {% if appointments %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Reason</th></tr>
+    {% for appointment in appointments %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td><span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+      <td>{{ appointment.reason|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No appointments found. <a href="{% url 'appointment_create' %}">Book one</a>.</p>{% endif %}
+</div>
+{% endblock %}

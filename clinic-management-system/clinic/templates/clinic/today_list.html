@@ -1,0 +1,57 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Today's Appointments — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today's Appointments — {{ today|date:"d M Y" }}</h2>
+  <p><a class="btn" href="{% url 'appointment_create' %}">+ Book Appointment</a></p>
+  <h3>Scheduled</h3>
+  {% if scheduled %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th></tr>
+    {% for appointment in scheduled %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td>{{ appointment.reason|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No scheduled appointments left today.</p>{% endif %}
+  <h3>Completed</h3>
+  {% if completed %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th></tr>
+    {% for appointment in completed %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>None completed yet today.</p>{% endif %}
+  <h3>Cancelled / No Show</h3>
+  {% if cancelled or no_show %}
+  <table>
+    <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr>
+    {% for appointment in cancelled %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td><span class="badge cancelled">Cancelled</span></td>
+    </tr>
+    {% endfor %}
+    {% for appointment in no_show %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.doctor.name }}</td>
+      <td><span class="badge no_show">No Show</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>None cancelled or missed today.</p>{% endif %}
+</div>
+{% endblock %}

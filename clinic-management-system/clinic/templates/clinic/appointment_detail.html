@@ -1,0 +1,55 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Appointment — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ appointment.patient.name }} with {{ appointment.doctor.name }}</h2>
+  <p class="meta"><span class="badge {{ appointment.status }}">{{ appointment.get_status_display }}</span> {{ appointment.scheduled_at|date:"d M Y, h:i A" }}</p>
+  <table class="detail-table">
+    <tr><th>Patient</th><td><a href="{{ appointment.patient.get_absolute_url }}">{{ appointment.patient.name }}</a></td></tr>
+    <tr><th>Doctor</th><td><a href="{{ appointment.doctor.get_absolute_url }}">{{ appointment.doctor.name }}</a> ({{ appointment.doctor.get_specialization_display }})</td></tr>
+    <tr><th>Reason</th><td>{{ appointment.reason|default:"—" }}</td></tr>
+    <tr><th>Notes</th><td>{{ appointment.notes|default:"—"|linebreaksbr }}</td></tr>
+    {% if appointment.completed_at %}
+    <tr><th>Completed</th><td>{{ appointment.completed_at|date:"d M Y, h:i A" }}</td></tr>
+    {% endif %}
+    <tr><th>Booked</th><td>{{ appointment.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if appointment.is_open %}
+    <a class="btn" href="{% url 'appointment_update' appointment.pk %}">Edit</a>
+    <form method="post" action="{% url 'appointment_mark' appointment.pk 'completed' %}">
+      {% csrf_token %}
+      <button class="btn good" type="submit">Mark Completed</button>
+    </form>
+    <form method="post" action="{% url 'appointment_mark' appointment.pk 'cancelled' %}">
+      {% csrf_token %}
+      <button class="btn danger" type="submit">Cancel</button>
+    </form>
+    <form method="post" action="{% url 'appointment_mark' appointment.pk 'no_show' %}">
+      {% csrf_token %}
+      <button class="btn secondary" type="submit">No Show</button>
+    </form>
+    <a class="btn danger" href="{% url 'appointment_delete' appointment.pk %}">Delete</a>
+    {% else %}
+    <p><em>This appointment is {{ appointment.get_status_display|lower }}{% if appointment.is_completed %} — completed appointments cannot be edited or deleted{% endif %}.</em></p>
+    {% endif %}
+    <a class="btn" href="{% url 'appointment_prescription_create' appointment.pk %}">Write Prescription</a>
+    <a class="btn secondary" href="{% url 'appointment_list' %}">Back to Appointments</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Prescriptions from this Visit</h3>
+  {% if prescriptions %}
+  <table>
+    <tr><th>Date</th><th>Diagnosis</th><th>Medication</th></tr>
+    {% for prescription in prescriptions %}
+    <tr>
+      <td><a href="{{ prescription.get_absolute_url }}">{{ prescription.prescribed_date|date:"d M Y" }}</a></td>
+      <td>{{ prescription.diagnosis }}</td>
+      <td>{{ prescription.medication|linebreaksbr }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No prescriptions for this visit yet.</p>{% endif %}
+</div>
+{% endblock %}

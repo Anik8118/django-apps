@@ -1,0 +1,37 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ doctor.name }} — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ doctor.name }}</h2>
+  <p class="meta"><span class="badge {{ doctor.specialization }}">{{ doctor.get_specialization_display }}</span> {% if doctor.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge fail">Inactive</span>{% endif %}</p>
+  <table class="detail-table">
+    <tr><th>Email</th><td>{{ doctor.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ doctor.phone }}</td></tr>
+    <tr><th>Consultation Fee</th><td>{{ doctor.fee_display }}</td></tr>
+    <tr><th>Total Appointments</th><td>{{ doctor.appointment_count }}</td></tr>
+    <tr><th>Upcoming Appointments</th><td>{{ doctor.upcoming_appointment_count }}</td></tr>
+    <tr><th>Joined</th><td>{{ doctor.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'doctor_update' doctor.pk %}">Edit</a>
+    <a class="btn" href="{% url 'doctor_appointment_create' doctor.pk %}">Book Appointment</a>
+    <a class="btn danger" href="{% url 'doctor_delete' doctor.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'doctor_list' %}">Back to Doctors</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Upcoming Appointments</h3>
+  {% if upcoming %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Patient</th><th>Reason</th></tr>
+    {% for appointment in upcoming %}
+    <tr>
+      <td><a href="{{ appointment.get_absolute_url }}">{{ appointment.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ appointment.patient.name }}</td>
+      <td>{{ appointment.reason|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming appointments for this doctor.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Mark Appointment — Clinic Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Mark Appointment as {{ result|title }}</h2>
+  <p>Mark the appointment of "<strong>{{ appointment.patient.name }}</strong>" with "<strong>{{ appointment.doctor.name }}</strong>" on <strong>{{ appointment.scheduled_at|date:"d M Y, h:i A" }}</strong> as <strong>{{ result }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn" type="submit">Yes, mark as {{ result }}</button>
+    <a class="btn secondary" href="{{ appointment.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
