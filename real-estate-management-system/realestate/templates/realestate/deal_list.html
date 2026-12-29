@@ -1,0 +1,26 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Deals — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Deals</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search property, client or agent..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'deal_create' %}">+ Add Deal</a></p>
+  {% if deals %}
+  <table>
+    <tr><th>Property</th><th>Client</th><th>Agent</th><th>Agreed Price</th><th>Commission</th><th>Deal Date</th><th>Status</th></tr>
+    {% for item in deals %}
+    <tr><td><a href="{{ item.get_absolute_url }}">{{ item.property.title }}</a></td><td>{{ item.client.name }}</td><td>{{ item.agent.name }}</td><td>{{ item.price_display }}</td><td>&#2547;{{ item.commission|floatformat:0 }}</td><td>{{ item.deal_date|date:"d M Y" }}</td><td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals found. <a href="{% url 'deal_create' %}">Create one</a>.</p>{% endif %}
+</div>
+{% endblock %}

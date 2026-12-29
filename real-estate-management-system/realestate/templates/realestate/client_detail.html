@@ -1,0 +1,58 @@
+{% extends 'realestate/base.html' %}
+{% block title %}{{ client.name }} — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ client.name }}</h2>
+  <p class="meta"><span class="badge">{{ client.get_client_type_display }}</span></p>
+  <table class="detail-table">
+    <tr><th>Type</th><td>{{ client.get_client_type_display }}</td></tr>
+    <tr><th>Email</th><td>{{ client.email|default:"—" }}</td></tr>
+    <tr><th>Phone</th><td>{{ client.phone }}</td></tr>
+    <tr><th>Budget</th><td>{{ client.budget_display }}</td></tr>
+    <tr><th>Preferred Area</th><td>{{ client.preferred_area|default:"—" }}</td></tr>
+    <tr><th>Site Visits</th><td>{{ client.visit_count }}</td></tr>
+    <tr><th>Deals</th><td>{{ client.deal_count }}</td></tr>
+    <tr><th>Registered</th><td>{{ client.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'client_update' client.pk %}">Edit</a>
+    <a class="btn" href="{% url 'client_visit_create' client.pk %}">Book Site Visit</a>
+    <a class="btn" href="{% url 'client_inquiry_create' client.pk %}">Add Inquiry</a>
+    <a class="btn good" href="{% url 'client_deal_create' client.pk %}">Create Deal</a>
+    <a class="btn danger" href="{% url 'client_delete' client.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'client_list' %}">Back to Clients</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Site Visits</h3>
+  {% if visits %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Property</th><th>Agent</th><th>Status</th></tr>
+    {% for visit in visits %}
+    <tr>
+      <td><a href="{{ visit.get_absolute_url }}">{{ visit.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ visit.property.title }}</td>
+      <td>{{ visit.agent.name }}</td>
+      <td><span class="badge {{ visit.status }}">{{ visit.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No site visits yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Deals</h3>
+  {% if deals %}
+  <table>
+    <tr><th>Property</th><th>Agreed Price</th><th>Date</th><th>Status</th></tr>
+    {% for deal in deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.property.title }}</a></td>
+      <td>{{ deal.price_display }}</td>
+      <td>{{ deal.deal_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ deal.status }}">{{ deal.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals yet.</p>{% endif %}
+</div>
+{% endblock %}

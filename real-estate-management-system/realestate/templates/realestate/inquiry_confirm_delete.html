@@ -1,0 +1,13 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Delete Inquiry — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Inquiry</h2>
+  <p>Are you sure you want to delete "<strong>{{ inquiry.name }}</strong>"?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'inquiry_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

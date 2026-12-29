@@ -1,0 +1,26 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Clients — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Clients</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email, phone or area..." value="{{ query }}">
+    <select name="type">
+      <option value="">All client types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'client_create' %}">+ Add Client</a></p>
+  {% if clients %}
+  <table>
+    <tr><th>Client</th><th>Type</th><th>Email</th><th>Phone</th><th>Budget</th><th>Preferred Area</th></tr>
+    {% for item in clients %}
+    <tr><td><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></td><td>{{ item.get_client_type_display }}</td><td>{{ item.email|default:"—" }}</td><td>{{ item.phone }}</td><td>{{ item.budget_display }}</td><td>{{ item.preferred_area|default:"—" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No clients found. <a href="{% url 'client_create' %}">Register one</a>.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Site Visits — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Site Visits</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search property, client or agent..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'visit_create' %}">+ Add Site Visit</a></p>
+  {% if visits %}
+  <table>
+    <tr><th>Property</th><th>Client</th><th>Agent</th><th>Date & Time</th><th>Status</th></tr>
+    {% for item in visits %}
+    <tr><td><a href="{{ item.property.get_absolute_url }}">{{ item.property.title }}</a></td><td>{{ item.client.name }}</td><td>{{ item.agent.name }}</td><td><a href="{{ item.get_absolute_url }}">{{ item.scheduled_at|date:"d M Y, h:i A" }}</a></td><td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No site visits found. <a href="{% url 'visit_create' %}">Book one</a>.</p>{% endif %}
+</div>
+{% endblock %}

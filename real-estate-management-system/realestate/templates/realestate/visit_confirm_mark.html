@@ -1,0 +1,13 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Mark Site Visit — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Mark Site Visit as {{ result|title }}</h2>
+  <p>Mark the site visit of "<strong>{{ visit.client.name }}</strong>" to "<strong>{{ visit.property.title }}</strong>" on <strong>{{ visit.scheduled_at|date:"d M Y, h:i A" }}</strong> as <strong>{{ result }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn" type="submit">Yes, mark as {{ result }}</button>
+    <a class="btn secondary" href="{{ visit.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

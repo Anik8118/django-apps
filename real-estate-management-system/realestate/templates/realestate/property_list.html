@@ -1,0 +1,38 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Properties — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Properties</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search title, location or agent..." value="{{ query }}">
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="purpose">
+      <option value="">Sale &amp; Rent</option>
+      {% for value, label in purpose_choices %}
+      <option value="{{ value }}" {% if purpose_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'property_create' %}">+ Add Property</a></p>
+  {% if properties %}
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Purpose</th><th>Price</th><th>Area</th><th>Bed / Bath</th><th>Location</th><th>Status</th><th>Agent</th></tr>
+    {% for item in properties %}
+    <tr><td><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></td><td>{{ item.get_property_type_display }}</td><td>{{ item.get_purpose_display }}</td><td>{{ item.price_display }}</td><td>{{ item.area_sqft|floatformat:0 }} sqft</td><td>{{ item.bedrooms }} / {{ item.bathrooms }}</td><td>{{ item.location }}</td><td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td><td>{{ item.agent.name }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No properties found. <a href="{% url 'property_create' %}">List one</a>.</p>{% endif %}
+</div>
+{% endblock %}

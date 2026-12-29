@@ -1,0 +1,21 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Agents — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Agents</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email, phone or agency..." value="{{ query }}">
+
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'agent_create' %}">+ Add Agent</a></p>
+  {% if agents %}
+  <table>
+    <tr><th>Agent</th><th>Agency</th><th>Email</th><th>Phone</th><th>Commission</th><th>Active</th><th>Properties</th></tr>
+    {% for item in agents %}
+    <tr><td><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></td><td>{{ item.agency|default:"—" }}</td><td>{{ item.email }}</td><td>{{ item.phone }}</td><td>{{ item.commission_rate }}%</td><td>{% if item.is_active %}Yes{% else %}No{% endif %}</td><td>{{ item.property_count }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No agents found. <a href="{% url 'agent_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

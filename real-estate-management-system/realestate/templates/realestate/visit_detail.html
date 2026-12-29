@@ -1,0 +1,25 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Site Visit — {{ visit.client.name }} — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Site Visit — {{ visit.client.name }}</h2>
+  <p class="meta"><span class="badge {{ visit.status }}">{{ visit.get_status_display }}</span></p>
+  <table class="detail-table">
+    <tr><th>Property</th><td><a href="{{ visit.property.get_absolute_url }}">{{ visit.property.title }}</a></td></tr>
+    <tr><th>Client</th><td><a href="{{ visit.client.get_absolute_url }}">{{ visit.client.name }}</a></td></tr>
+    <tr><th>Agent</th><td><a href="{{ visit.agent.get_absolute_url }}">{{ visit.agent.name }}</a></td></tr>
+    <tr><th>Date &amp; Time</th><td>{{ visit.scheduled_at|date:"d M Y, h:i A" }}</td></tr>
+    <tr><th>Status</th><td>{{ visit.get_status_display }}</td></tr>
+    <tr><th>Notes</th><td>{{ visit.notes|default:"—" }}</td></tr>
+    <tr><th>Completed At</th><td>{% if visit.completed_at %}{{ visit.completed_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'visit_update' visit.pk %}">Edit</a>
+    <form method="post" action="{% url 'visit_mark' visit.pk 'completed' %}">{% csrf_token %}<button class="btn good" type="submit">Mark Completed</button></form>
+    <form method="post" action="{% url 'visit_mark' visit.pk 'cancelled' %}">{% csrf_token %}<button class="btn danger" type="submit">Cancel Visit</button></form>
+    <a class="btn danger" href="{% url 'visit_delete' visit.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'visit_list' %}">Back to Site Visits</a>
+  </div>
+</div>
+
+{% endblock %}

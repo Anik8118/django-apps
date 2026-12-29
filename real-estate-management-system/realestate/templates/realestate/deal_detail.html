@@ -1,0 +1,26 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Deal — {{ deal.property.title }} — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Deal — {{ deal.property.title }}</h2>
+  <p class="meta"><span class="badge {{ deal.status }}">{{ deal.get_status_display }}</span></p>
+  <table class="detail-table">
+    <tr><th>Property</th><td><a href="{{ deal.property.get_absolute_url }}">{{ deal.property.title }}</a></td></tr>
+    <tr><th>Client</th><td><a href="{{ deal.client.get_absolute_url }}">{{ deal.client.name }}</a></td></tr>
+    <tr><th>Agent</th><td><a href="{{ deal.agent.get_absolute_url }}">{{ deal.agent.name }}</a></td></tr>
+    <tr><th>Agreed Price</th><td>{{ deal.price_display }}</td></tr>
+    <tr><th>Commission</th><td>&#2547;{{ deal.commission|floatformat:0 }}</td></tr>
+    <tr><th>Deal Date</th><td>{{ deal.deal_date|date:"d M Y" }}</td></tr>
+    <tr><th>Status</th><td>{{ deal.get_status_display }}</td></tr>
+    <tr><th>Notes</th><td>{{ deal.notes|default:"—" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'deal_update' deal.pk %}">Edit</a>
+    <form method="post" action="{% url 'deal_mark' deal.pk 'completed' %}">{% csrf_token %}<button class="btn good" type="submit">Mark Completed</button></form>
+    <form method="post" action="{% url 'deal_mark' deal.pk 'cancelled' %}">{% csrf_token %}<button class="btn danger" type="submit">Cancel Deal</button></form>
+    <a class="btn danger" href="{% url 'deal_delete' deal.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'deal_list' %}">Back to Deals</a>
+  </div>
+</div>
+
+{% endblock %}

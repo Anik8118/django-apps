@@ -1,0 +1,113 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Dashboard — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_properties }}</strong>Total Properties</div>
+    <div class="stat good"><strong>{{ available_properties }}</strong>Available Properties</div>
+    <div class="stat"><strong>{{ total_agents }}</strong>Total Agents</div>
+    <div class="stat good"><strong>{{ active_agents }}</strong>Active Agents</div>
+    <div class="stat"><strong>{{ total_clients }}</strong>Total Clients</div>
+    <div class="stat"><strong>{{ upcoming_visits }}</strong>Upcoming Site Visits</div>
+    <div class="stat"><strong>{{ visits_today }}</strong>Visits Today</div>
+    <div class="stat"><strong>{{ total_inquiries }}</strong>Total Inquiries</div>
+    <div class="stat warn"><strong>{{ new_inquiries }}</strong>New Inquiries</div>
+    <div class="stat"><strong>{{ total_deals }}</strong>Total Deals</div>
+    <div class="stat good"><strong>{{ completed_deals }}</strong>Completed Deals</div>
+    <div class="stat"><strong>&#2547;{{ total_deal_value|floatformat:0 }}</strong>Total Deal Value</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Properties by Type</h2>
+  <table>
+    <tr><th>Type</th><th>Properties</th></tr>
+    {% for label, count in properties_by_type %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Properties by Status</h2>
+  <table>
+    <tr><th>Status</th><th>Properties</th></tr>
+    {% for label, count in properties_by_status %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Deals by Status</h2>
+  <table>
+    <tr><th>Status</th><th>Deals</th></tr>
+    {% for label, count in deals_by_status %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Upcoming Site Visits</h2>
+  {% if upcoming_list %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Property</th><th>Client</th><th>Agent</th></tr>
+    {% for visit in upcoming_list %}
+    <tr>
+      <td><a href="{{ visit.get_absolute_url }}">{{ visit.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ visit.property.title }}</td>
+      <td>{{ visit.client.name }}</td>
+      <td>{{ visit.agent.name }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No upcoming site visits. <a href="{% url 'visit_create' %}">Book one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recently Listed Properties</h2>
+  {% if recent_properties %}
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Price</th><th>Location</th><th>Status</th></tr>
+    {% for property in recent_properties %}
+    <tr>
+      <td><a href="{{ property.get_absolute_url }}">{{ property.title }}</a></td>
+      <td>{{ property.get_property_type_display }}</td>
+      <td>{{ property.price_display }}</td>
+      <td>{{ property.location }}</td>
+      <td><span class="badge {{ property.status }}">{{ property.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No properties yet. <a href="{% url 'property_create' %}">List one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Inquiries</h2>
+  {% if recent_inquiries %}
+  <table>
+    <tr><th>Name</th><th>Property</th><th>Status</th><th>Date</th></tr>
+    {% for inquiry in recent_inquiries %}
+    <tr>
+      <td><a href="{{ inquiry.get_absolute_url }}">{{ inquiry.name }}</a></td>
+      <td>{{ inquiry.property.title }}</td>
+      <td><span class="badge {{ inquiry.status }}">{{ inquiry.get_status_display }}</span></td>
+      <td>{{ inquiry.created_at|date:"d M Y" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No inquiries yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Deals</h2>
+  {% if recent_deals %}
+  <table>
+    <tr><th>Property</th><th>Client</th><th>Agreed Price</th><th>Status</th></tr>
+    {% for deal in recent_deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.property.title }}</a></td>
+      <td>{{ deal.client.name }}</td>
+      <td>{{ deal.price_display }}</td>
+      <td><span class="badge {{ deal.status }}">{{ deal.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals yet. <a href="{% url 'deal_create' %}">Create one</a>.</p>{% endif %}
+</div>
+{% endblock %}

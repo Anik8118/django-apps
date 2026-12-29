@@ -1,0 +1,41 @@
+{% extends 'realestate/base.html' %}
+{% block title %}{{ agent.name }} — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ agent.name }}</h2>
+  <p class="meta">{% if agent.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge fail">Inactive</span>{% endif %}</p>
+  <table class="detail-table">
+    <tr><th>Email</th><td>{{ agent.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ agent.phone }}</td></tr>
+    <tr><th>Agency</th><td>{{ agent.agency|default:"—" }}</td></tr>
+    <tr><th>Commission Rate</th><td>{{ agent.commission_rate }}%</td></tr>
+    <tr><th>Total Properties</th><td>{{ agent.property_count }}</td></tr>
+    <tr><th>Available Properties</th><td>{{ agent.available_property_count }}</td></tr>
+    <tr><th>Deals</th><td>{{ agent.deal_count }}</td></tr>
+    <tr><th>Joined</th><td>{{ agent.created_at|date:"d M Y" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'agent_update' agent.pk %}">Edit</a>
+    <a class="btn" href="{% url 'agent_property_create' agent.pk %}">List Property</a>
+    <a class="btn danger" href="{% url 'agent_delete' agent.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'agent_list' %}">Back to Agents</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Properties</h3>
+  {% if properties %}
+  <table>
+    <tr><th>Property</th><th>Type</th><th>Price</th><th>Location</th><th>Status</th></tr>
+    {% for property in properties %}
+    <tr>
+      <td><a href="{{ property.get_absolute_url }}">{{ property.title }}</a></td>
+      <td>{{ property.get_property_type_display }}</td>
+      <td>{{ property.price_display }}</td>
+      <td>{{ property.location }}</td>
+      <td><span class="badge {{ property.status }}">{{ property.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No properties listed yet.</p>{% endif %}
+</div>
+{% endblock %}

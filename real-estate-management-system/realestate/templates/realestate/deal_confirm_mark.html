@@ -1,0 +1,16 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Mark Deal — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Mark Deal as {{ result|title }}</h2>
+  <p>Mark the deal on "<strong>{{ deal.property.title }}</strong>" for "<strong>{{ deal.client.name }}</strong>" ({{ deal.price_display }}) as <strong>{{ result }}</strong>?</p>
+  {% if result == 'completed' %}
+  <p>Completing this deal will mark the property as {% if deal.property.purpose == 'sale' %}Sold{% else %}Rented{% endif %}.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn" type="submit">Yes, mark as {{ result }}</button>
+    <a class="btn secondary" href="{{ deal.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

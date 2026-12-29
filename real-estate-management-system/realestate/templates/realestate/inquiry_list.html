@@ -1,0 +1,32 @@
+{% extends 'realestate/base.html' %}
+{% block title %}Inquiries — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Inquiries</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email, phone or property..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="property">
+      <option value="">All properties</option>
+      {% for property in properties %}
+      <option value="{{ property.pk }}" {% if selected_property == property.pk|stringformat:"s" %}selected{% endif %}>{{ property.title }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'inquiry_create' %}">+ Add Inquiry</a></p>
+  {% if inquiries %}
+  <table>
+    <tr><th>Name</th><th>Property</th><th>Email</th><th>Phone</th><th>Status</th><th>Date</th></tr>
+    {% for item in inquiries %}
+    <tr><td><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></td><td>{{ item.property.title }}</td><td>{{ item.email }}</td><td>{{ item.phone }}</td><td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td><td>{{ item.created_at|date:"d M Y" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No inquiries found. <a href="{% url 'inquiry_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

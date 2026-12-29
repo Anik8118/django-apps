@@ -1,0 +1,81 @@
+{% extends 'realestate/base.html' %}
+{% block title %}{{ property.title }} — Real Estate Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ property.title }}</h2>
+  <p class="meta"><span class="badge {{ property.status }}">{{ property.get_status_display }}</span> <span class="badge">{{ property.get_property_type_display }}</span> <span class="badge">{{ property.get_purpose_display }}</span></p>
+  <table class="detail-table">
+    <tr><th>Type</th><td>{{ property.get_property_type_display }}</td></tr>
+    <tr><th>Purpose</th><td>{{ property.get_purpose_display }}</td></tr>
+    <tr><th>Price</th><td>{{ property.price_display }}</td></tr>
+    <tr><th>Area</th><td>{{ property.area_sqft|floatformat:0 }} sqft</td></tr>
+    <tr><th>Bedrooms</th><td>{{ property.bedrooms }}</td></tr>
+    <tr><th>Bathrooms</th><td>{{ property.bathrooms }}</td></tr>
+    <tr><th>Location</th><td>{{ property.location }}</td></tr>
+    <tr><th>Address</th><td>{{ property.address|default:"—" }}</td></tr>
+    <tr><th>Status</th><td>{{ property.get_status_display }}</td></tr>
+    <tr><th>Agent</th><td><a href="{{ property.agent.get_absolute_url }}">{{ property.agent.name }}</a></td></tr>
+    <tr><th>Description</th><td>{{ property.description|default:"—" }}</td></tr>
+    <tr><th>Listed</th><td>{{ property.listed_date|date:"d M Y" }}</td></tr>
+    <tr><th>Inquiries</th><td>{{ property.inquiry_count }}</td></tr>
+    <tr><th>Site Visits</th><td>{{ property.visit_count }}</td></tr>
+    <tr><th>Deals</th><td>{{ property.deal_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'property_update' property.pk %}">Edit</a>
+    <a class="btn" href="{% url 'property_visit_create' property.pk %}">Book Site Visit</a>
+    <a class="btn" href="{% url 'property_inquiry_create' property.pk %}">Add Inquiry</a>
+    <a class="btn good" href="{% url 'property_deal_create' property.pk %}">Create Deal</a>
+    <a class="btn danger" href="{% url 'property_delete' property.pk %}">Delete</a>
+    <a class="btn secondary" href="{% url 'property_list' %}">Back to Properties</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Site Visits</h3>
+  {% if visits %}
+  <table>
+    <tr><th>Date &amp; Time</th><th>Client</th><th>Agent</th><th>Status</th></tr>
+    {% for visit in visits %}
+    <tr>
+      <td><a href="{{ visit.get_absolute_url }}">{{ visit.scheduled_at|date:"d M Y, h:i A" }}</a></td>
+      <td>{{ visit.client.name }}</td>
+      <td>{{ visit.agent.name }}</td>
+      <td><span class="badge {{ visit.status }}">{{ visit.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No site visits yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Inquiries</h3>
+  {% if inquiries %}
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th></tr>
+    {% for inquiry in inquiries %}
+    <tr>
+      <td><a href="{{ inquiry.get_absolute_url }}">{{ inquiry.name }}</a></td>
+      <td>{{ inquiry.email }}</td>
+      <td>{{ inquiry.phone }}</td>
+      <td><span class="badge {{ inquiry.status }}">{{ inquiry.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No inquiries yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Deals</h3>
+  {% if deals %}
+  <table>
+    <tr><th>Client</th><th>Agreed Price</th><th>Date</th><th>Status</th></tr>
+    {% for deal in deals %}
+    <tr>
+      <td><a href="{{ deal.get_absolute_url }}">{{ deal.client.name }}</a></td>
+      <td>{{ deal.price_display }}</td>
+      <td>{{ deal.deal_date|date:"d M Y" }}</td>
+      <td><span class="badge {{ deal.status }}">{{ deal.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No deals yet.</p>{% endif %}
+</div>
+{% endblock %}
