@@ -1,0 +1,62 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Dashboard — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Today at a Glance — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_restaurants }}</strong>Total Restaurants</div>
+    <div class="stat good"><strong>{{ open_restaurants }}</strong>Open Restaurants</div>
+    <div class="stat"><strong>{{ total_menu_items }}</strong>Total Menu Items</div>
+    <div class="stat good"><strong>{{ available_menu_items }}</strong>Available Items</div>
+    <div class="stat"><strong>{{ total_customers }}</strong>Total Customers</div>
+    <div class="stat"><strong>{{ total_partners }}</strong>Delivery Partners</div>
+    <div class="stat good"><strong>{{ available_partners }}</strong>Available Partners</div>
+    <div class="stat"><strong>{{ total_orders }}</strong>Total Orders</div>
+    <div class="stat"><strong>{{ orders_today }}</strong>Orders Today</div>
+    <div class="stat good"><strong>&#2547;{{ today_revenue|floatformat:0 }}</strong>Revenue Today</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Orders by Status</h2>
+  <table>
+    <tr><th>Status</th><th>Orders</th></tr>
+    {% for label, count in orders_by_status %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Open Restaurants</h2>
+  {% if open_restaurant_list %}
+  <table>
+    <tr><th>Restaurant</th><th>Cuisine</th><th>Rating</th><th>Delivery Fee</th></tr>
+    {% for restaurant in open_restaurant_list %}
+    <tr>
+      <td><a href="{{ restaurant.get_absolute_url }}">{{ restaurant.name }}</a></td>
+      <td>{{ restaurant.get_cuisine_display }}</td>
+      <td>{{ restaurant.rating }}</td>
+      <td>&#2547;{{ restaurant.delivery_fee|floatformat:0 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No restaurants are open right now. <a href="{% url 'delivery:restaurant_create' %}">Add one</a>.</p>{% endif %}
+</div>
+<div class="card">
+  <h2>Recent Orders</h2>
+  {% if recent_orders %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Restaurant</th><th>Status</th><th>Total</th><th>Date</th></tr>
+    {% for order in recent_orders %}
+    <tr>
+      <td><a href="{{ order.get_absolute_url }}">Order #{{ order.pk }}</a></td>
+      <td>{{ order.customer.name }}</td>
+      <td>{{ order.restaurant.name }}</td>
+      <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td>&#2547;{{ order.total_amount|floatformat:0 }}</td>
+      <td>{{ order.order_date|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders yet. <a href="{% url 'delivery:order_create' %}">Place one</a>.</p>{% endif %}
+</div>
+{% endblock %}

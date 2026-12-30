@@ -1,0 +1,13 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Delete Menu Item — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Menu Item</h2>
+  <p>Are you sure you want to delete "<strong>{{ menu_item.name }}</strong>" from {{ menu_item.restaurant.name }}?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{% url 'delivery:menuitem_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

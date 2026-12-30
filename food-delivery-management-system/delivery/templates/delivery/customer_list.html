@@ -1,0 +1,26 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Customers — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, email, phone or area..." value="{{ query }}">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'delivery:customer_create' %}">+ Add Customer</a></p>
+  {% if customers %}
+  <table>
+    <tr><th>Customer</th><th>Phone</th><th>Email</th><th>Area</th><th>Orders</th></tr>
+    {% for item in customers %}
+    <tr>
+      <td><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></td>
+      <td>{{ item.phone }}</td>
+      <td>{{ item.email }}</td>
+      <td>{{ item.area|default:"—" }}</td>
+      <td>{{ item.order_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers found. <a href="{% url 'delivery:customer_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

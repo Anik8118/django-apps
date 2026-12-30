@@ -1,0 +1,34 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Orders — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Orders</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search customer, restaurant or address..." value="{{ query }}">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'delivery:order_create' %}">+ Place an Order</a></p>
+  {% if orders %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Restaurant</th><th>Partner</th><th>Status</th><th>Total</th><th>Date</th></tr>
+    {% for item in orders %}
+    <tr>
+      <td><a href="{{ item.get_absolute_url }}">Order #{{ item.pk }}</a></td>
+      <td>{{ item.customer.name }}</td>
+      <td>{{ item.restaurant.name }}</td>
+      <td>{{ item.delivery_partner.name|default:"—" }}</td>
+      <td><span class="badge {{ item.status }}">{{ item.get_status_display }}</span></td>
+      <td>&#2547;{{ item.total_amount|floatformat:0 }}</td>
+      <td>{{ item.order_date|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders found. <a href="{% url 'delivery:order_create' %}">Place one</a>.</p>{% endif %}
+</div>
+{% endblock %}

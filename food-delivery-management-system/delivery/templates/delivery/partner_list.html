@@ -1,0 +1,38 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Delivery Partners — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delivery Partners</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, phone or vehicle number..." value="{{ query }}">
+    <select name="vehicle">
+      <option value="">All vehicles</option>
+      {% for value, label in vehicle_choices %}
+      <option value="{{ value }}" {% if vehicle_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'delivery:partner_create' %}">+ Add Delivery Partner</a></p>
+  {% if partners %}
+  <table>
+    <tr><th>Partner</th><th>Phone</th><th>Vehicle</th><th>Vehicle No.</th><th>Available</th><th>Active</th><th>Deliveries</th><th></th></tr>
+    {% for item in partners %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.phone }}</td>
+      <td>{{ item.get_vehicle_type_display }}</td>
+      <td>{{ item.vehicle_number|default:"—" }}</td>
+      <td>{% if item.is_available %}<span class="badge ok">Yes</span>{% else %}<span class="badge fail">No</span>{% endif %}</td>
+      <td>{% if item.is_active %}<span class="badge ok">Yes</span>{% else %}<span class="badge fail">No</span>{% endif %}</td>
+      <td>{{ item.total_deliveries }}</td>
+      <td>
+        <a href="{% url 'delivery:partner_update' item.pk %}">Edit</a> |
+        <a href="{% url 'delivery:partner_delete' item.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No delivery partners found. <a href="{% url 'delivery:partner_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

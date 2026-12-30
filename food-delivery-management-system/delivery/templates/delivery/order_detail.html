@@ -1,0 +1,46 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Order #{{ order.pk }} — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Order #{{ order.pk }} <span class="badge {{ order.status }}">{{ order.get_status_display }}</span></h2>
+  <table class="detail-table">
+    <tr><th>Customer</th><td><a href="{{ order.customer.get_absolute_url }}">{{ order.customer.name }}</a> ({{ order.customer.phone }})</td></tr>
+    <tr><th>Restaurant</th><td><a href="{{ order.restaurant.get_absolute_url }}">{{ order.restaurant.name }}</a></td></tr>
+    <tr><th>Delivery Partner</th><td>{{ order.delivery_partner.name|default:"Not assigned yet" }}</td></tr>
+    <tr><th>Delivery Address</th><td>{{ order.delivery_address }}</td></tr>
+    <tr><th>Notes</th><td>{{ order.notes|default:"—" }}</td></tr>
+    <tr><th>Order Date</th><td>{{ order.order_date|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if order.next_status %}
+    <a class="btn good" href="{% url 'delivery:order_update_status' order.pk %}">Advance to {{ order.next_status }}</a>
+    {% endif %}
+    <a class="btn" href="{% url 'delivery:order_assign_partner' order.pk %}">Assign Partner</a>
+    {% if order.can_cancel %}
+    <a class="btn secondary" href="{% url 'delivery:order_cancel' order.pk %}">Cancel Order</a>
+    {% endif %}
+    {% if order.status == 'Cancelled' %}
+    <a class="btn danger" href="{% url 'delivery:order_delete' order.pk %}">Delete</a>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <h2>Items</h2>
+  {% if items %}
+  <table>
+    <tr><th>Dish</th><th>Quantity</th><th>Unit Price</th><th>Line Total</th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.menu_item.name }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>&#2547;{{ item.unit_price|floatformat:0 }}</td>
+      <td>&#2547;{{ item.line_total|floatformat:0 }}</td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="3"><strong>Items Total</strong></td><td><strong>&#2547;{{ order.items_total|floatformat:0 }}</strong></td></tr>
+    <tr><td colspan="3">Delivery Fee</td><td>&#2547;{{ order.delivery_fee|floatformat:0 }}</td></tr>
+    <tr><td colspan="3"><strong>Total Amount</strong></td><td><strong>&#2547;{{ order.total_amount|floatformat:0 }}</strong></td></tr>
+  </table>
+  {% else %}<p>No items in this order.</p>{% endif %}
+</div>
+{% endblock %}

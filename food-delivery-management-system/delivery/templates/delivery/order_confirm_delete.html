@@ -1,0 +1,13 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Delete Order — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Order</h2>
+  <p>Are you sure you want to delete <strong>Order #{{ order.pk }}</strong> ({{ order.customer.name }} at {{ order.restaurant.name }})? Only cancelled orders can be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ order.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

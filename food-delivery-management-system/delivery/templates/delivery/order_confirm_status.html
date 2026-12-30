@@ -1,0 +1,18 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Advance Order — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Advance Order #{{ order.pk }}</h2>
+  {% if next_status %}
+  <p>Move this order from <strong>{{ order.get_status_display }}</strong> to <strong>{{ next_status }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn good" type="submit">Yes, move to {{ next_status }}</button>
+    <a class="btn secondary" href="{{ order.get_absolute_url }}">Cancel</a>
+  </form>
+  {% else %}
+  <p>Order #{{ order.pk }} is <strong>{{ order.get_status_display }}</strong> and cannot move forward.</p>
+  <a class="btn secondary" href="{{ order.get_absolute_url }}">Back to Order</a>
+  {% endif %}
+</div>
+{% endblock %}

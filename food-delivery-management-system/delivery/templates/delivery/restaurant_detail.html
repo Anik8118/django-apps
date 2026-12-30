@@ -1,0 +1,74 @@
+{% extends 'delivery/base.html' %}
+{% block title %}{{ restaurant.name }} — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ restaurant.name }}
+    {% if restaurant.is_open %}<span class="badge ok">Open</span>{% else %}<span class="badge fail">Closed</span>{% endif %}
+  </h2>
+  <table class="detail-table">
+    <tr><th>Cuisine</th><td>{{ restaurant.get_cuisine_display }}</td></tr>
+    <tr><th>Address</th><td>{{ restaurant.address|default:"—" }}</td></tr>
+    <tr><th>Phone</th><td>{{ restaurant.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ restaurant.email|default:"—" }}</td></tr>
+    <tr><th>Rating</th><td>{{ restaurant.rating }} / 5</td></tr>
+    <tr><th>Hours</th><td>{% if restaurant.opening_time %}{{ restaurant.opening_time|time:"h:i A" }} – {{ restaurant.closing_time|time:"h:i A" }}{% else %}—{% endif %}</td></tr>
+    <tr><th>Delivery Fee</th><td>&#2547;{{ restaurant.delivery_fee|floatformat:0 }}</td></tr>
+    <tr><th>Minimum Order</th><td>&#2547;{{ restaurant.min_order_amount|floatformat:0 }}</td></tr>
+    <tr><th>Total Orders</th><td>{{ restaurant.order_count }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'delivery:restaurant_update' restaurant.pk %}">Edit</a>
+    <form method="post" action="{% url 'delivery:restaurant_toggle_open' restaurant.pk %}">
+      {% csrf_token %}
+      <button class="btn secondary" type="submit">{% if restaurant.is_open %}Close{% else %}Open{% endif %} Restaurant</button>
+    </form>
+    <a class="btn danger" href="{% url 'delivery:restaurant_delete' restaurant.pk %}">Delete</a>
+    <a class="btn good" href="{% url 'delivery:category_create' restaurant.pk %}">+ Add Category</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Menu</h2>
+  {% for category in categories %}
+  <h3>{{ category.name }}</h3>
+  {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
+  <p>
+    <a class="btn secondary" href="{% url 'delivery:category_update' category.pk %}">Edit Category</a>
+    <a class="btn danger" href="{% url 'delivery:category_delete' category.pk %}">Delete Category</a>
+  </p>
+  {% if category.items.all %}
+  <table>
+    <tr><th>Dish</th><th>Price</th><th>Veg</th><th>Prep Time</th><th>Available</th></tr>
+    {% for item in category.items.all %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.price_display }}</td>
+      <td>{% if item.is_veg %}Yes{% else %}No{% endif %}</td>
+      <td>{{ item.preparation_time_minutes }} min</td>
+      <td>{% if item.is_available %}<span class="badge ok">Yes</span>{% else %}<span class="badge fail">No</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No dishes in this category yet.</p>{% endif %}
+  {% empty %}
+  <p>No categories yet. <a href="{% url 'delivery:category_create' restaurant.pk %}">Add one</a>.</p>
+  {% endfor %}
+  <p><a class="btn" href="{% url 'delivery:menuitem_create' %}">+ Add Menu Item</a></p>
+</div>
+<div class="card">
+  <h2>Recent Orders</h2>
+  {% if orders %}
+  <table>
+    <tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th><th>Date</th></tr>
+    {% for order in orders %}
+    <tr>
+      <td><a href="{{ order.get_absolute_url }}">Order #{{ order.pk }}</a></td>
+      <td>{{ order.customer.name }}</td>
+      <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td>&#2547;{{ order.total_amount|floatformat:0 }}</td>
+      <td>{{ order.order_date|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No orders yet.</p>{% endif %}
+</div>
+{% endblock %}

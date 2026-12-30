@@ -1,0 +1,14 @@
+{% extends 'delivery/base.html' %}
+{% block title %}{{ title }} — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ title }}</h2>
+  <p>Order #{{ order.pk }} — {{ order.customer.name }} at {{ order.restaurant.name }} ({{ order.get_status_display }}).</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Assign Partner</button>
+    <a class="btn secondary" href="{{ order.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

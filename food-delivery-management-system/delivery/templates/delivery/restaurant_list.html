@@ -1,0 +1,35 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Restaurants — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Restaurants</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, address or phone..." value="{{ query }}">
+    <select name="cuisine">
+      <option value="">All cuisines</option>
+      {% for value, label in cuisine_choices %}
+      <option value="{{ value }}" {% if cuisine_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'delivery:restaurant_create' %}">+ Add Restaurant</a></p>
+  {% if restaurants %}
+  <table>
+    <tr><th>Restaurant</th><th>Cuisine</th><th>Phone</th><th>Rating</th><th>Open</th><th>Delivery Fee</th><th>Min. Order</th><th>Menu Items</th></tr>
+    {% for item in restaurants %}
+    <tr>
+      <td><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></td>
+      <td>{{ item.get_cuisine_display }}</td>
+      <td>{{ item.phone }}</td>
+      <td>{{ item.rating }}</td>
+      <td>{% if item.is_open %}<span class="badge ok">Open</span>{% else %}<span class="badge fail">Closed</span>{% endif %}</td>
+      <td>&#2547;{{ item.delivery_fee|floatformat:0 }}</td>
+      <td>&#2547;{{ item.min_order_amount|floatformat:0 }}</td>
+      <td>{{ item.menu_item_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No restaurants found. <a href="{% url 'delivery:restaurant_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}

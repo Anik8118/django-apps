@@ -1,0 +1,43 @@
+{% extends 'delivery/base.html' %}
+{% block title %}Menu Items — Food Delivery Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Menu Items</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search dish, restaurant or category..." value="{{ query }}">
+    <select name="restaurant">
+      <option value="">All restaurants</option>
+      {% for restaurant in restaurants %}
+      <option value="{{ restaurant.pk }}" {% if restaurant_filter == restaurant.pk|stringformat:"s" %}selected{% endif %}>{{ restaurant.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="available">
+      <option value="">Available &amp; not</option>
+      <option value="yes" {% if availability_filter == "yes" %}selected{% endif %}>Available only</option>
+      <option value="no" {% if availability_filter == "no" %}selected{% endif %}>Unavailable only</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'delivery:menuitem_create' %}">+ Add Menu Item</a></p>
+  {% if menu_items %}
+  <table>
+    <tr><th>Dish</th><th>Restaurant</th><th>Category</th><th>Price</th><th>Veg</th><th>Prep Time</th><th>Available</th><th></th></tr>
+    {% for item in menu_items %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td><a href="{{ item.restaurant.get_absolute_url }}">{{ item.restaurant.name }}</a></td>
+      <td>{{ item.category.name }}</td>
+      <td>{{ item.price_display }}</td>
+      <td>{% if item.is_veg %}Yes{% else %}No{% endif %}</td>
+      <td>{{ item.preparation_time_minutes }} min</td>
+      <td>{% if item.is_available %}<span class="badge ok">Yes</span>{% else %}<span class="badge fail">No</span>{% endif %}</td>
+      <td>
+        <a href="{% url 'delivery:menuitem_update' item.pk %}">Edit</a> |
+        <a href="{% url 'delivery:menuitem_delete' item.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No menu items found. <a href="{% url 'delivery:menuitem_create' %}">Add one</a>.</p>{% endif %}
+</div>
+{% endblock %}
