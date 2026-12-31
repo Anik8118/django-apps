@@ -1,0 +1,38 @@
+{% extends 'banking/base.html' %}
+{% block title %}{{ branch.name }} — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ branch.name }} ({{ branch.code }})</h2>
+  <table class="detail-table">
+    <tr><th>Branch Code</th><td>{{ branch.code }}</td></tr>
+    <tr><th>Address</th><td>{{ branch.address }}</td></tr>
+    <tr><th>Phone</th><td>{{ branch.phone }}</td></tr>
+    <tr><th>Manager</th><td>{{ branch.manager_name|default:"—" }}</td></tr>
+    <tr><th>Status</th><td>{% if branch.is_active %}Active{% else %}Inactive{% endif %}</td></tr>
+    <tr><th>Accounts</th><td>{{ branch.account_count }}</td></tr>
+    <tr><th>Total Deposits</th><td>৳{{ branch.total_deposits|floatformat:0 }}</td></tr>
+    <tr><th>Opened</th><td>{{ branch.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'branch_update' branch.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'branch_delete' branch.pk %}">Delete</a>
+    <a class="btn good" href="{% url 'branch_account_create' branch.pk %}">+ Open Account Here</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Accounts at this Branch</h3>
+  {% if accounts %}
+  <table>
+    <tr><th>Account</th><th>Customer</th><th>Type</th><th>Balance</th></tr>
+    {% for account in accounts %}
+    <tr>
+      <td><a href="{{ account.get_absolute_url }}">{{ account.account_number }}</a></td>
+      <td>{{ account.customer.name }}</td>
+      <td>{{ account.get_account_type_display }}</td>
+      <td>{{ account.balance_display }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No accounts at this branch yet.</p>{% endif %}
+</div>
+{% endblock %}

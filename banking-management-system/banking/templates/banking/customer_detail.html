@@ -1,0 +1,75 @@
+{% extends 'banking/base.html' %}
+{% block title %}{{ customer.name }} — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ customer.name }}</h2>
+  <table class="detail-table">
+    <tr><th>Phone</th><td>{{ customer.phone }}</td></tr>
+    <tr><th>Email</th><td>{{ customer.email|default:"—" }}</td></tr>
+    <tr><th>Address</th><td>{{ customer.address }}</td></tr>
+    <tr><th>NID</th><td>{{ customer.nid|default:"—" }}</td></tr>
+    <tr><th>Date of Birth</th><td>{{ customer.date_of_birth|date:"d M Y"|default:"—" }}</td></tr>
+    <tr><th>Accounts</th><td>{{ customer.account_count }}</td></tr>
+    <tr><th>Total Balance</th><td>৳{{ customer.total_balance|floatformat:0 }}</td></tr>
+    <tr><th>Active Loans</th><td>{{ customer.active_loan_count }}</td></tr>
+    <tr><th>Registered</th><td>{{ customer.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn" href="{% url 'customer_update' customer.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'customer_delete' customer.pk %}">Delete</a>
+    <a class="btn good" href="{% url 'customer_account_create' customer.pk %}">+ Open Account</a>
+    <a class="btn" href="{% url 'customer_loan_create' customer.pk %}">+ Apply for Loan</a>
+  </div>
+</div>
+<div class="card">
+  <h3>Accounts</h3>
+  {% if accounts %}
+  <table>
+    <tr><th>Account</th><th>Branch</th><th>Type</th><th>Balance</th><th>Status</th></tr>
+    {% for account in accounts %}
+    <tr>
+      <td><a href="{{ account.get_absolute_url }}">{{ account.account_number }}</a></td>
+      <td>{{ account.branch.name }}</td>
+      <td>{{ account.get_account_type_display }}</td>
+      <td>{{ account.balance_display }}</td>
+      <td>{% if account.is_active %}Active{% else %}Inactive{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No accounts yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Loans</h3>
+  {% if loans %}
+  <table>
+    <tr><th>Loan</th><th>Type</th><th>Amount</th><th>Monthly EMI</th><th>Status</th></tr>
+    {% for loan in loans %}
+    <tr>
+      <td><a href="{{ loan.get_absolute_url }}">Loan #{{ loan.pk }}</a></td>
+      <td>{{ loan.get_loan_type_display }}</td>
+      <td>৳{{ loan.amount|floatformat:0 }}</td>
+      <td>৳{{ loan.monthly_installment|floatformat:0 }}</td>
+      <td><span class="badge {{ loan.status }}">{{ loan.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No loans yet.</p>{% endif %}
+</div>
+<div class="card">
+  <h3>Recent Transactions</h3>
+  {% if transactions %}
+  <table>
+    <tr><th>Transaction</th><th>Account</th><th>Type</th><th>Amount</th><th>When</th></tr>
+    {% for txn in transactions %}
+    <tr>
+      <td><a href="{{ txn.get_absolute_url }}">#{{ txn.pk }}</a></td>
+      <td>{{ txn.account.account_number }}</td>
+      <td><span class="badge {{ txn.transaction_type }}">{{ txn.get_transaction_type_display }}</span></td>
+      <td>{{ txn.amount_display }}</td>
+      <td>{{ txn.created_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No transactions yet.</p>{% endif %}
+</div>
+{% endblock %}

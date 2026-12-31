@@ -1,0 +1,112 @@
+{% extends 'banking/base.html' %}
+{% block title %}Dashboard — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Dashboard — {{ today|date:"d M Y" }}</h2>
+  <div class="stats">
+    <div class="stat"><strong>{{ total_branches }}</strong>Branches</div>
+    <div class="stat"><strong>{{ total_customers }}</strong>Customers</div>
+    <div class="stat"><strong>{{ total_accounts }}</strong>Accounts</div>
+    <div class="stat good"><strong>{{ active_accounts }}</strong>Active Accounts</div>
+    <div class="stat"><strong>{{ balance_display }}</strong>Total Deposits</div>
+    <div class="stat"><strong>{{ total_transactions }}</strong>Transactions</div>
+    <div class="stat"><strong>{{ todays_transactions }}</strong>Today's Transactions</div>
+    <div class="stat good"><strong>৳{{ todays_deposits|floatformat:0 }}</strong>Deposited Today</div>
+    <div class="stat warn"><strong>৳{{ todays_withdrawals|floatformat:0 }}</strong>Withdrawn Today</div>
+    <div class="stat"><strong>{{ total_loans }}</strong>Loans</div>
+    <div class="stat"><strong>{{ active_loans }}</strong>Active Loans</div>
+    <div class="stat"><strong>৳{{ total_loan_amount|floatformat:0 }}</strong>Active Loan Amount</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Accounts by Type</h3>
+  <table>
+    <tr><th>Account Type</th><th>Accounts</th></tr>
+    {% for label, count in accounts_by_type %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3>Transactions by Type</h3>
+  <table>
+    <tr><th>Type</th><th>Transactions</th></tr>
+    {% for label, count in transactions_by_type %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if loans_by_type %}
+<div class="card">
+  <h3>Loans by Type</h3>
+  <table>
+    <tr><th>Loan Type</th><th>Loans</th></tr>
+    {% for label, count in loans_by_type %}
+    <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Recent Transactions</h3>
+  {% if recent_transactions %}
+  <table>
+    <tr><th>Transaction</th><th>Account</th><th>Type</th><th>Amount</th><th>Balance After</th><th>When</th></tr>
+    {% for txn in recent_transactions %}
+    <tr>
+      <td><a href="{{ txn.get_absolute_url }}">#{{ txn.pk }}</a></td>
+      <td>{{ txn.account.account_number }}</td>
+      <td><span class="badge {{ txn.transaction_type }}">{{ txn.get_transaction_type_display }}</span></td>
+      <td>{{ txn.amount_display }}</td>
+      <td>৳{{ txn.balance_after|floatformat:0 }}</td>
+      <td>{{ txn.created_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No transactions yet.</p>{% endif %}
+  <p>
+    <a class="btn good" href="{% url 'deposit_create' %}">+ Deposit</a>
+    <a class="btn" href="{% url 'withdraw_create' %}">Withdraw</a>
+    <a class="btn" href="{% url 'transfer_create' %}">Transfer</a>
+  </p>
+</div>
+
+<div class="card">
+  <h3>Recently Opened Accounts</h3>
+  {% if recent_accounts %}
+  <table>
+    <tr><th>Account</th><th>Customer</th><th>Type</th><th>Balance</th></tr>
+    {% for account in recent_accounts %}
+    <tr>
+      <td><a href="{{ account.get_absolute_url }}">{{ account.account_number }}</a></td>
+      <td>{{ account.customer.name }}</td>
+      <td>{{ account.get_account_type_display }}</td>
+      <td>{{ account.balance_display }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No accounts yet. <a href="{% url 'account_create' %}">Open the first account</a>.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Recent Loans</h3>
+  {% if recent_loans %}
+  <table>
+    <tr><th>Loan</th><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+    {% for loan in recent_loans %}
+    <tr>
+      <td><a href="{{ loan.get_absolute_url }}">Loan #{{ loan.pk }}</a></td>
+      <td>{{ loan.customer.name }}</td>
+      <td>{{ loan.get_loan_type_display }}</td>
+      <td>৳{{ loan.amount|floatformat:0 }}</td>
+      <td><span class="badge {{ loan.status }}">{{ loan.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No loans yet.</p>{% endif %}
+</div>
+{% endblock %}

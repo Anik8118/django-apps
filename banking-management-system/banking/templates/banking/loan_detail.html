@@ -1,0 +1,33 @@
+{% extends 'banking/base.html' %}
+{% block title %}Loan #{{ loan.pk }} — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Loan #{{ loan.pk }} — {{ loan.get_loan_type_display }}</h2>
+  <table class="detail-table">
+    <tr><th>Customer</th><td><a href="{{ loan.customer.get_absolute_url }}">{{ loan.customer.name }}</a></td></tr>
+    <tr><th>Disbursement Account</th><td>{% if loan.account %}<a href="{{ loan.account.get_absolute_url }}">{{ loan.account.account_number }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Amount</th><td><strong>৳{{ loan.amount|floatformat:0 }}</strong></td></tr>
+    <tr><th>Interest Rate</th><td>{{ loan.interest_rate }}% per year</td></tr>
+    <tr><th>Duration</th><td>{{ loan.duration_months }} months</td></tr>
+    <tr><th>Total Interest</th><td>৳{{ loan.total_interest|floatformat:0 }}</td></tr>
+    <tr><th>Total Payable</th><td>৳{{ loan.total_payable|floatformat:0 }}</td></tr>
+    <tr><th>Monthly EMI</th><td><strong>৳{{ loan.monthly_installment|floatformat:0 }}</strong></td></tr>
+    <tr><th>Status</th><td><span class="badge {{ loan.status }}">{{ loan.get_status_display }}</span></td></tr>
+    <tr><th>Disbursed</th><td>{{ loan.disbursed_at|date:"d M Y, h:i A"|default:"—" }}</td></tr>
+    <tr><th>Applied</th><td>{{ loan.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    {% if loan.status == 'pending' %}
+    <a class="btn good" href="{% url 'loan_mark' loan.pk 'approved' %}">Approve</a>
+    <a class="btn danger" href="{% url 'loan_mark' loan.pk 'rejected' %}">Reject</a>
+    {% elif loan.status == 'approved' %}
+    <a class="btn good" href="{% url 'loan_mark' loan.pk 'active' %}">Mark Active (Disburse)</a>
+    <a class="btn danger" href="{% url 'loan_mark' loan.pk 'rejected' %}">Reject</a>
+    {% elif loan.status == 'active' %}
+    <a class="btn good" href="{% url 'loan_mark' loan.pk 'closed' %}">Mark Closed</a>
+    {% endif %}
+    <a class="btn" href="{% url 'loan_update' loan.pk %}">Edit</a>
+    <a class="btn danger" href="{% url 'loan_delete' loan.pk %}">Delete</a>
+  </div>
+</div>
+{% endblock %}

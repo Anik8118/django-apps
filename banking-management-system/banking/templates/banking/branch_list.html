@@ -1,0 +1,28 @@
+{% extends 'banking/base.html' %}
+{% block title %}Branches — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Branches</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, code, address or phone..." value="{{ query }}">
+    
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'branch_create' %}">+ Add Branch</a></p>
+  {% if branches %}
+  <table>
+    <tr><th>Branch</th><th>Code</th><th>Phone</th><th>Manager</th><th>Accounts</th><th>Status</th></tr>
+    {% for branch in branches %}
+    <tr>
+      <td><a href="{{ branch.get_absolute_url }}">{{ branch.name }}</a></td>
+      <td>{{ branch.code }}</td>
+      <td>{{ branch.phone }}</td>
+      <td>{{ branch.manager_name|default:"—" }}</td>
+      <td>{{ branch.account_count }}</td>
+      <td>{% if branch.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge fail">Inactive</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No branches found. <a href="{% url 'branch_create' %}">+ Add Branch</a>.</p>{% endif %}
+</div>
+{% endblock %}

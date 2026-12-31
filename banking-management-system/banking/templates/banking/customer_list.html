@@ -1,0 +1,27 @@
+{% extends 'banking/base.html' %}
+{% block title %}Customers — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search name, phone, email or NID..." value="{{ query }}">
+    
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'customer_create' %}">+ Register Customer</a></p>
+  {% if customers %}
+  <table>
+    <tr><th>Customer</th><th>Phone</th><th>Email</th><th>Accounts</th><th>Total Balance</th></tr>
+    {% for customer in customers %}
+    <tr>
+      <td><a href="{{ customer.get_absolute_url }}">{{ customer.name }}</a></td>
+      <td>{{ customer.phone }}</td>
+      <td>{{ customer.email|default:"—" }}</td>
+      <td>{{ customer.account_count }}</td>
+      <td>৳{{ customer.total_balance|floatformat:0 }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No customers found. <a href="{% url 'customer_create' %}">+ Register Customer</a>.</p>{% endif %}
+</div>
+{% endblock %}

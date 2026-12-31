@@ -1,0 +1,41 @@
+{% extends 'banking/base.html' %}
+{% block title %}Loans — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Loans</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search customer name or phone..." value="{{ query }}">
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'loan_create' %}">+ Apply for Loan</a></p>
+  {% if loans %}
+  <table>
+    <tr><th>Loan</th><th>Customer</th><th>Type</th><th>Amount</th><th>Interest</th><th>Duration</th><th>Monthly EMI</th><th>Status</th></tr>
+    {% for loan in loans %}
+    <tr>
+      <td><a href="{{ loan.get_absolute_url }}">Loan #{{ loan.pk }}</a></td>
+      <td>{{ loan.customer.name }}</td>
+      <td>{{ loan.get_loan_type_display }}</td>
+      <td>৳{{ loan.amount|floatformat:0 }}</td>
+      <td>{{ loan.interest_rate }}%</td>
+      <td>{{ loan.duration_months }} months</td>
+      <td>৳{{ loan.monthly_installment|floatformat:0 }}</td>
+      <td><span class="badge {{ loan.status }}">{{ loan.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No loans found. <a href="{% url 'loan_create' %}">+ Apply for Loan</a>.</p>{% endif %}
+</div>
+{% endblock %}

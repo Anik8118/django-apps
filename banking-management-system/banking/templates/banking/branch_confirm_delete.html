@@ -1,0 +1,14 @@
+{% extends 'banking/base.html' %}
+{% block title %}Delete {{ branch.name }} — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Delete Branch</h2>
+  <p>Are you sure you want to delete <strong>{{ branch.name }}</strong>?</p>
+  <p class="meta">An account at this branch cannot be deleted with it.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, delete</button>
+    <a class="btn secondary" href="{{ branch.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

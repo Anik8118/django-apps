@@ -1,0 +1,34 @@
+{% extends 'banking/base.html' %}
+{% block title %}Transactions — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Transactions</h2>
+  <form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search account number, customer or note..." value="{{ query }}">
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in type_choices %}
+      <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p><a class="btn" href="{% url 'deposit_create' %}">+ New Deposit</a></p>
+  {% if transactions %}
+  <table>
+    <tr><th>Transaction</th><th>Account</th><th>Customer</th><th>Type</th><th>Amount</th><th>Balance After</th><th>When</th></tr>
+    {% for txn in transactions %}
+    <tr>
+      <td><a href="{{ txn.get_absolute_url }}">#{{ txn.pk }}</a></td>
+      <td>{{ txn.account.account_number }}</td>
+      <td>{{ txn.account.customer.name }}</td>
+      <td><span class="badge {{ txn.transaction_type }}">{{ txn.get_transaction_type_display }}</span></td>
+      <td>{{ txn.amount_display }}</td>
+      <td>৳{{ txn.balance_after|floatformat:0 }}</td>
+      <td>{{ txn.created_at|date:"d M Y, h:i A" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No transactions found. <a href="{% url 'deposit_create' %}">+ New Deposit</a>.</p>{% endif %}
+</div>
+{% endblock %}

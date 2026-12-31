@@ -1,0 +1,19 @@
+{% extends 'banking/base.html' %}
+{% block title %}Transaction #{{ transaction.pk }} — Banking Management System{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Transaction #{{ transaction.pk }}</h2>
+  <table class="detail-table">
+    <tr><th>Type</th><td><span class="badge {{ transaction.transaction_type }}">{{ transaction.get_transaction_type_display }}</span></td></tr>
+    <tr><th>Account</th><td><a href="{{ transaction.account.get_absolute_url }}">{{ transaction.account.account_number }}</a> ({{ transaction.account.customer.name }})</td></tr>
+    <tr><th>Amount</th><td><strong>{{ transaction.amount_display }}</strong></td></tr>
+    <tr><th>Balance After</th><td>৳{{ transaction.balance_after|floatformat:0 }}</td></tr>
+    <tr><th>Other Account</th><td>{% if transaction.related_account %}<a href="{{ transaction.related_account.get_absolute_url }}">{{ transaction.related_account.account_number }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Note</th><td>{{ transaction.description|default:"—" }}</td></tr>
+    <tr><th>When</th><td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td></tr>
+  </table>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'transaction_list' %}">All Transactions</a>
+  </div>
+</div>
+{% endblock %}
